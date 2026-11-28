@@ -9,39 +9,57 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a geologist's field companion — calm, exact, quick to read in sunlight.
-   IDEA: a field map sheet with its legend and notebook clipped beside it.
-   PICTURE: the live geological map at the point you stand on.
+   IDEA: a field map sheet with its stratigraphic column and notebook clipped beside it.
+   PICTURE: the live geological map at the point you stand on, plus a drawn strat column.
    COLOUR and TYPE: slate ink, white sheet, haematite red accent; Archivo + Inter.
-   LAYOUT: map left / panel right on wide screens; map over tabbed panel on phones. */
+   LAYOUT: map left / panel right on wide screens; map over tabbed panel on phones; map can go full screen. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#10171c);--ink:light-dark(#17222b,#e7ecef);--mute:light-dark(#5b6873,#9aa7b1);
 --line:light-dark(#e2e6ea,#26323a);--soft:light-dark(#f2f4f6,#172129);--band:light-dark(#1f3442,#0b1115);
---acc:light-dark(#b23a1e,#ff7d5c);--acc2:light-dark(#2f6f8f,#7cc3e3);--ok:light-dark(#2d7a4b,#6fd39a)}
+--acc:light-dark(#b23a1e,#ff7d5c);--acc2:light-dark(#2f6f8f,#7cc3e3);--ok:light-dark(#2d7a4b,#3f9e68)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+body.noscroll{overflow:hidden}
+h1,h2,h3,h4{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 a{color:var(--acc2)}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 button:disabled{opacity:.6;cursor:wait}
 .primary{background:var(--acc);border-color:var(--acc);color:#fff}
-input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
-.top{background:var(--band);color:#f3f6f8;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.top{background:var(--band);color:#f3f6f8;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;position:relative;z-index:1100}
 .brand{display:flex;gap:10px;align-items:center;margin-inline-end:auto}
 .brand h1{font-size:22px}.brand p{margin:0;font-size:13px;opacity:.75}
-.top form{display:flex;gap:6px;flex:1 1 260px;max-width:420px}
+.sform{display:flex;gap:6px;flex:1 1 300px;max-width:520px;position:relative}
 .top input{flex:1;background:#ffffff14;border-color:#ffffff33;color:#fff}
-.top input::placeholder{color:#ffffff88}
+.top input::placeholder{color:#ffffff99}
 .top button:not(.primary){background:#ffffff14;border-color:#ffffff33;color:#fff}
 #track[aria-pressed=true]{background:#2f6f8f;border-color:#7cc3e3}
 #live{font-size:13px;opacity:.85;flex-basis:100%;display:none}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0004;max-height:60vh;overflow-y:auto;z-index:1700}
+.results button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);padding:10px 14px;font-weight:500;min-height:52px}
+.results button small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.results[hidden]{display:none}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr)}
+.mapcol{position:relative;background:var(--bg)}
 #map{height:52vh;min-height:320px;background:var(--soft)}
 .mapbar{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);flex-wrap:wrap}
 .mapbar input[type=range]{min-height:auto;padding:0;flex:1;max-width:220px;accent-color:var(--acc)}
+.ctl a{width:44px!important;height:44px!important;line-height:44px!important;display:grid!important;place-items:center;color:#17222b!important}
+.ctl svg{width:22px;height:22px}
+.fsbar{display:none}
+.mapcol.fs{position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column}
+.mapcol.fs #map{flex:1;height:auto;min-height:0}
+.mapcol.fs .fsbar{display:flex;position:absolute;top:10px;left:64px;right:10px;z-index:1000;gap:8px;flex-wrap:wrap;pointer-events:none}
+.fsbar>*{pointer-events:auto}
+.fsbar form{display:flex;gap:6px;flex:1 1 260px;max-width:460px;position:relative}
+.fsbar input{flex:1;box-shadow:0 4px 14px #0003}
+.fsbar button{box-shadow:0 4px 14px #0003}
+#fschip{position:absolute;left:10px;right:10px;bottom:34px;z-index:1000;background:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px #0004;font-size:14px;display:none}
+.mapcol.fs #fschip.on{display:block}
 .panel{padding:16px max(3vw,14px) 40px}
 .here{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .here h2{font-size:clamp(26px,4vw,36px)}
@@ -55,15 +73,40 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tab[hidden]{display:none}
 .card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--bg)}
-.card h3{font-size:18px;margin-bottom:4px}
+.card h3{font-size:19px;margin-bottom:4px}
+.card h4{font-size:16px;margin:16px 0 6px}
+.card ul{margin:4px 0 0;padding-inline-start:20px}.card li{margin:4px 0}
 .lbl{font-size:13px;color:var(--mute)}
 .unit{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px}
 .sw{width:18px;height:18px;border-radius:4px;border:1px solid #0003;margin-top:3px}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);margin:2px 4px 2px 0;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);margin:2px 4px 2px 0;white-space:nowrap;text-decoration:none;color:inherit}
 .tag.acc{background:var(--acc);color:#fff}.tag.ok{background:var(--ok);color:#fff}
 dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:15px}
 dt{color:var(--mute)}dd{margin:0}
 details summary{cursor:pointer;color:var(--acc2);font-size:14px;min-height:32px;display:flex;align-items:center}
+/* strat column */
+.region{border-color:var(--acc);border-width:2px}
+.col{display:grid;gap:0;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lay{display:grid;grid-template-columns:54px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lay:last-child{border-bottom:0}
+.pat{min-height:64px;border-inline-end:1px solid #0002}
+.lay .tx{padding:8px 12px;display:grid;gap:2px}
+.lay .tx b{font-size:15px}
+.lay .tx span{font-size:14px}
+.unc{grid-column:1/-1;padding:4px 12px;font-size:13px;color:var(--acc);font-weight:600;background:repeating-linear-gradient(90deg,transparent 0 8px,color-mix(in srgb,var(--acc) 18%,transparent) 8px 16px)}
+.p-cov{background:radial-gradient(circle at 30% 30%,#7a3d16 2px,transparent 3px) 0 0/10px 10px,#c8763a}
+.p-dyke{background:repeating-linear-gradient(60deg,#2e5a34 0 4px,#5d8a57 4px 9px)}
+.p-sed{background:radial-gradient(#6b5530 1.2px,transparent 1.6px) 0 0/7px 7px,#dcc58f}
+.p-lst{background:linear-gradient(#0000 47%,#7c7f86 47% 53%,#0000 53%) 0 0/100% 12px,linear-gradient(90deg,#0000 47%,#7c7f86 47% 53%,#0000 53%) 0 0/16px 24px,#c6d4dc}
+.p-sh{background:repeating-linear-gradient(0deg,#5f6670 0 1.5px,#a6adb6 1.5px 6px)}
+.p-bif{background:repeating-linear-gradient(0deg,#8e2418 0 4px,#4a4f57 4px 7px,#c0392b 7px 10px,#6c727b 10px 12px)}
+.p-mn{background:repeating-linear-gradient(0deg,#3c2f4a 0 2px,#80709a 2px 7px)}
+.p-vol{background:linear-gradient(135deg,#0000 45%,#2f5c33 45% 55%,#0000 55%) 0 0/12px 12px,linear-gradient(45deg,#0000 45%,#2f5c33 45% 55%,#0000 55%) 6px 0/12px 12px,#7fae74}
+.p-um{background:radial-gradient(#1f3d22 1.5px,transparent 2px) 0 0/8px 8px,#4f7d55}
+.p-sch{background:repeating-linear-gradient(170deg,#55606f 0 1.5px,#b8c3cf 1.5px 5px)}
+.p-qz{background:radial-gradient(#9a8a6a 1px,transparent 1.5px) 0 0/5px 5px,#f0e6cc}
+.p-gr{background:linear-gradient(90deg,#0000 44%,#8c3a52 44% 56%,#0000 56%) 0 0/14px 14px,linear-gradient(#0000 44%,#8c3a52 44% 56%,#0000 56%) 0 0/14px 14px,#eab0c0}
+.p-fault{background:repeating-linear-gradient(45deg,#b23a1e 0 3px,#f3d2c8 3px 9px)}
 .rocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .rock{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .rock .ph{height:140px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
@@ -71,7 +114,7 @@ details summary{cursor:pointer;color:var(--acc2);font-size:14px;min-height:32px;
 .rock h3{font-size:18px;text-transform:capitalize}
 .list{display:grid;gap:10px}
 .near{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.near img,.near .ni{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.near img,.near .ni{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft);display:block}
 .near .d{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .paper{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
 .paper a.t{font-weight:600;color:var(--ink);text-decoration:none;font-size:16px}
@@ -88,48 +131,54 @@ details summary{cursor:pointer;color:var(--acc2);font-size:14px;min-height:32px;
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-size:14px;font-weight:500}
 pre{overflow-x:auto;font-size:13px;background:var(--soft);padding:10px;border-radius:8px;white-space:pre-wrap}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,80px);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;transition:transform .25s;z-index:2000;max-width:90vw}
+iframe.gsi{width:100%;height:240px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;transition:transform .25s;z-index:2000;max-width:90vw}
 #toast.on{transform:translate(-50%,0)}
 .leaflet-container{font:14px Inter,sans-serif}
 @media(min-width:960px){
  .wrap{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);height:calc(100vh - 68px)}
- .mapcol{display:flex;flex-direction:column;height:100%}
- #map{flex:1;height:auto}
+ .mapcol:not(.fs){display:flex;flex-direction:column;height:100%}
+ .mapcol:not(.fs) #map{flex:1;height:auto}
  .panel{overflow-y:auto;height:100%;border-inline-start:1px solid var(--line)}
 }
-@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}.brand p{display:none}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}.brand p{display:none}.mapcol.fs .fsbar{left:60px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="30" height="7" rx="2" fill="#e0a458"/><rect x="2" y="13" width="30" height="7" rx="2" fill="#b23a1e"/><rect x="2" y="22" width="30" height="8" rx="2" fill="#7f8c96"/><path d="M17 1v32" stroke="#fff" stroke-width="2"/></svg>
-    <div><h1>GeoSite</h1><p>Geology, rocks and papers for where you stand</p></div>
+    <div><h1>GeoSite</h1><p>Geology, stratigraphy and papers for where you stand</p></div>
   </div>
-  <form id="cform" autocomplete="off">
-    <input id="coord" aria-label="Latitude, longitude" placeholder="Lat, Long — e.g. 22.1523, 85.4987" inputmode="text">
-    <button type="submit">Go</button>
+  <form class="sform" id="sform" autocomplete="off">
+    <input id="sq" aria-label="Search a place or coordinates" placeholder="Search place, mine, village — or lat, long">
+    <button type="submit">Search</button>
+    <div id="sres" class="results" hidden></div>
   </form>
   <button id="gps" class="primary" type="button">Use my GPS</button>
-  <button id="track" type="button" aria-pressed="false" title="Follow my position and refresh every 500 m">Track</button>
+  <button id="track" type="button" aria-pressed="false" title="Follow my position">Track</button>
   <div id="live"></div>
 </header>
 
 <main class="wrap">
-  <section class="mapcol">
+  <section class="mapcol" id="mapcol">
     <div id="map" aria-label="Geological map"></div>
+    <div class="fsbar">
+      <form id="fsform" autocomplete="off"><input id="fsq" aria-label="Search a place" placeholder="Search place or lat, long"><button class="primary" type="submit">Go</button><div id="fsres" class="results" hidden></div></form>
+    </div>
+    <div id="fschip"></div>
     <div class="mapbar">
       <label for="op">Geology overlay</label>
       <input id="op" type="range" min="0" max="100" value="60">
       <span id="opv">60%</span>
-      <span>· Tap anywhere on the map to query that point · Layers ⧉ top-right</span>
+      <span>Tap the map to query a point · Layers top-right · Full screen top-left</span>
     </div>
   </section>
 
   <section class="panel">
     <div id="here" class="here">
       <h2>Where are you mapping today?</h2>
-      <p class="sub">Press <b>Use my GPS</b>, type coordinates (decimal or DMS), or tap the map. GeoSite then pulls the mapped geological unit, rocks exposed, nearby features and research papers for that spot.</p>
+      <p class="sub">Press <b>Use my GPS</b>, search a place or coordinates, or tap the map. GeoSite pulls the regional stratigraphy and structure, mapped units, rocks exposed, nearby features and research papers for that spot.</p>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-t="geo" aria-selected="true">Geology</button>
@@ -150,15 +199,143 @@ pre{overflow-x:auto;font-size:13px;background:var(--soft);padding:10px;border-ra
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 {
+/* =========================================================
+   Regional geology knowledge base (literature-compiled).
+   Polygons are approximate extents, [lat, lng].
+   Columns are listed youngest (top) to oldest (bottom).
+   ========================================================= */
+const KB=[
+{id:'wiog',name:'Western Iron Ore Group — Noamundi–Jamda–Koira valley',alias:'Bonai–Keonjhar (BK) belt · Noamundi–Koira basin',
+ poly:[[22.42,85.22],[22.42,85.60],[22.00,85.62],[21.60,85.45],[21.55,85.05],[21.95,85.02],[22.20,85.15]],
+ setting:'Western flank of the Singhbhum (Singhbhum–North Odisha Iron Ore) Craton. A low-grade volcano-sedimentary greenstone succession — the Iron Ore Group (IOG) — wraps the Archean granitoid nucleus, with the Singhbhum Granite Complex and the Kolhan basin to the east and Bonai granitoids to the south-west. Rocks are low-grade (greenschist facies or lower) and host the BIF-related iron ores of Noamundi, Katamati, Gua, Kiriburu, Meghahatuburu, Joda, Barbil, Bolani and Koira.',
+ col:[
+  {n:'Laterite, lateritic ore, canga and colluvium',r:'Surficial cover',age:'Cenozoic',lith:'laterite, goethitic lateritic ore, canga, soil and scree',p:'cov'},
+  {n:'Newer Dolerite dykes',r:'Intrusive',age:'Neoarchean–Paleoproterozoic dyke swarms',lith:'dolerite and gabbro dykes cutting granite and IOG',p:'dyke'},
+  {n:'Kolhan Group (eastern margin)',r:'Group',age:'Paleoproterozoic (~2.2–2.1 Ga) or late Meso–Neoproterozoic — debated',lith:'basal conglomerate (locally with iron-ore pebbles), sandstone, limestone, shale',p:'sed'},
+  {u:'Regional unconformity'},
+  {n:'Upper Shale',r:'Formation · Iron Ore Group',age:'Archean',lith:'shale and phyllite with tuff and mafic volcanic intercalations',p:'sh'},
+  {n:'Banded Iron Formation with iron orebodies',r:'Formation · Iron Ore Group — main ore horizon',age:'Archean',lith:'banded hematite jasper (BHJ), banded hematite quartzite (BHQ); hard laminated, soft laminated and blue-dust ores',p:'bif'},
+  {n:'Lower (manganiferous) Shale',r:'Formation · Iron Ore Group',age:'Archean',lith:'manganiferous shale and phyllite with manganese ore lenses',p:'mn'},
+  {n:'Basal mafic volcanics',r:'Formation · Iron Ore Group',age:'Archean',lith:'metabasalt, mafic lava and tuff (basal Malangtoli volcanic suite in the unified Iron Ore Supergroup model)',p:'vol'},
+  {u:'Basement contact — nature not fully established'},
+  {n:'Singhbhum Granite Complex · Bonai Granite · Older Metamorphics',r:'Basement',age:'Paleo–Mesoarchean (~3.5–3.1 Ga)',lith:'granite, granodiorite, tonalite gneiss, amphibolite',p:'gr'}],
+ struct:[
+  'Horseshoe-shaped synclinorium: a near-continuous western ridge, dissected eastern highlands and the broad Jamda–Koira valley in the core.',
+  'Synclinorium axis trends NNE–SSW with a low plunge; in the Koira (Bonai) sector it is described as north-plunging with the horseshoe closure facing south.',
+  'An overturned western cross-fold is reported; the rocks record multiple (superposed) deformation, also seen in magnetic-fabric (AMS) studies of the basal metabasics.',
+  'Part of the NNE–SSW-trending "Iron Ore orogeny" domain of south Singhbhum.',
+  'Structure controls ore: Ghosh & Mukhopadhyay (2007) re-mapped the fold geometry specifically to guide exploration for BIF-hosted ore.'],
+ mins:[
+  'BIF-hosted high-grade hematite ores: hard laminated, soft/friable laminated, blue dust and lateritic ore. The Noamundi–Koira ores are commonly grouped into seven types (Van Schalkwyk & Beukes 1986).',
+  'Manganese ores within the shale units around Joda–Barbil.',
+  'Colluvial ore-pebble conglomerates (Chamakpur, Baljori) in Kolhan-equivalent rocks show that hard high-grade ore existed before Kolhan deposition.'],
+ debate:[
+  'Age: commonly treated as Mesoarchean (~3.5–3.0 Ga), but a ~2.5 Ga U–Pb zircon age has been reported from a felsic tuff below the BIF in the Western IOG.',
+  'Nomenclature: "Iron Ore Series" (Jones 1934) → Iron Ore Group (Saha 1994) → Koira Group with five formations → Iron Ore Supergroup with Koira, Gurundia and Darjing groups.'],
+ refs:[
+  ['Jones, H.C. (1934) The iron ore deposits of Bihar and Orissa. Mem. GSI 63(2)',''],
+  ['Saha, A.K. (1994) Crustal evolution of Singhbhum–North Orissa, eastern India. Mem. Geol. Soc. India 27',''],
+  ['Ghosh, G. & Mukhopadhyay, J. (2007) Reappraisal of the structure of the Western Iron Ore Group, Singhbhum craton. Gondwana Res. 12, 525–532',''],
+  ['Beukes, N.J., Mukhopadhyay, J. & Gutzmer, J. (2008) Genesis of high-grade iron ores of the Archean Iron Ore Group around Noamundi, India. Econ. Geol. 103',''],
+  ['Mukhopadhyay, J. (2020) Archean banded iron formations of India. Earth-Sci. Rev.','10.1016/j.earscirev.2019.102927'],
+  ['Alvi, S.H. & Shaif, M. (2021) Geochemical signatures of manganese ores around Barbil, Noamundi–Koira basin','10.1080/24749508.2020.1720489']],
+ kw:['Western Iron Ore Group','Noamundi Koira iron ore','Jamda-Koira synclinorium','banded iron formation Singhbhum']},
+
+{id:'kolhan',name:'Kolhan basin — Chaibasa–Jagannathpur belt',alias:'Kolhan Group',
+ poly:[[22.62,85.55],[22.62,85.85],[22.15,85.78],[21.85,85.62],[21.85,85.52],[22.15,85.58]],
+ setting:'A narrow intracratonic belt (~60 km × 3–12 km) between the Archean Singhbhum Granite and the Koira synclinorium of the Iron Ore Group. The sandstone–carbonate–shale package rests unconformably on granite and IOG and is largely undeformed and unmetamorphosed.',
+ col:[
+  {n:'Shale (dominant upper unit)',r:'Formation · Kolhan Group',age:'Proterozoic',lith:'purple to grey shale, siltstone',p:'sh'},
+  {n:'Limestone',r:'Formation · Kolhan Group',age:'Proterozoic',lith:'limestone, dolomitic limestone',p:'lst'},
+  {n:'Sandstone and basal conglomerate',r:'Formation · Kolhan Group',age:'Proterozoic',lith:'quartz arenite, arkose, polymictic conglomerate (granite, BIF and ore clasts)',p:'sed'},
+  {u:'Unconformity'},
+  {n:'Singhbhum Granite / Iron Ore Group',r:'Basement',age:'Archean',lith:'granite, BIF, shale, metabasalt',p:'gr'}],
+ struct:['Gently dipping, largely undeformed fill of an elongated trough that formed during initial rifting; strong asymmetry in basin architecture.','Linear outcrop pattern parallel to the NNE–SSW grain of the craton margin.'],
+ mins:['Unconformity-related uranium potential (alteration, carbonaceous shale, basic dykes, radioactive anomalies).','Limestone; ore-pebble conglomerates near Chamakpur–Baljori.'],
+ debate:['Age: described as a 2.2–2.1 Ga fluvio-deltaic rift succession by some authors and correlated with the late Meso–Neoproterozoic by others.','Equivalents: Chamakpur–Keonjhar and Mankarchuan basins, Sarapalli–Kamakshyanagar quartzite.'],
+ refs:[['Kumar, P., Panigrahi, B. & Yadav, G.S. (2016) Unconformity-related uranium in the Kolhan Basin. EARFAM 26',''],['Sahoo, S.R. & Das, S. (2015) The Paleoproterozoic supracrustal Kolhan Basin','']],
+ kw:['Kolhan Group','Kolhan basin Singhbhum']},
+
+{id:'eiog',name:'Eastern Iron Ore Group — Gorumahisani–Badampahar–Suleipat belt',alias:'Eastern IOG',
+ poly:[[22.40,86.05],[22.40,86.45],[21.90,86.45],[21.90,86.05]],
+ setting:'Eastern flank of the craton (Mayurbhanj). One of three IOG belts around the granitoid nucleus; similar to the western belt in many respects but different in stratigraphy, structure, mineralogy, metamorphic grade, intrusives and BIF thickness.',
+ col:[
+  {n:'Laterite and lateritic ore',r:'Surficial cover',age:'Cenozoic',lith:'laterite, lateritic iron ore',p:'cov'},
+  {n:'Iron formation with orebodies',r:'Formation · Iron Ore Group',age:'Archean',lith:'banded magnetite–hematite quartzite, iron ore',p:'bif'},
+  {n:'Mafic–ultramafic volcanics and schists',r:'Formation · Iron Ore Group',age:'Archean',lith:'metabasalt, talc–tremolite–serpentine schist, quartzite–mica schist',p:'um'},
+  {u:'Basement contact'},
+  {n:'Singhbhum Granite / Older Metamorphics',r:'Basement',age:'Paleoarchean',lith:'granite, gneiss, amphibolite',p:'gr'}],
+ struct:['Arcuate belt following the eastern margin of the Singhbhum Granite; generally higher metamorphic grade than the western belt.'],
+ mins:['Iron ore at Gorumahisani, Badampahar and Suleipat.'],
+ debate:['Correlation with the western and southern belts remains debated.'],
+ refs:[['Field relationship among the three Iron Ore Groups of the Iron Ore Supergroup, North Odisha Iron Ore Craton','']],
+ kw:['Gorumahisani Badampahar iron ore','Eastern Iron Ore Group']},
+
+{id:'siog',name:'Southern Iron Ore Group — Daitari–Tomka and Sukinda',alias:'Southern IOG',
+ poly:[[21.35,85.55],[21.35,86.05],[20.85,86.05],[20.85,85.55]],
+ setting:'Southern margin of the craton. Holds the oldest dated greenstone succession in India: dacitic lava at 3506.8 ± 2.3 Ma (U–Pb SHRIMP), with arc-like geochemistry and a ~120 m oxide-facies BIF.',
+ col:[
+  {n:'Laterite and lateritic ore',r:'Surficial cover',age:'Cenozoic',lith:'laterite',p:'cov'},
+  {n:'Quartzite–sandstone',r:'Formation',age:'≤ ~2.9 Ga (detrital zircon)',lith:'quartzite, sandstone',p:'qz'},
+  {u:'Unconformity'},
+  {n:'Banded iron formation',r:'Formation · Iron Ore Group',age:'Paleoarchean',lith:'oxide-facies BIF (~120 m), iron ore, blue dust',p:'bif'},
+  {n:'Dacitic–mafic volcanics',r:'Formation · Iron Ore Group',age:'3.51 Ga',lith:'dacitic lava, basalt (bimodal volcanics)',p:'vol'},
+  {n:'Ultramafics',r:'Formation / intrusive',age:'Archean',lith:'peridotite, dunite, serpentinite with chromitite (Sukinda)',p:'um'}],
+ struct:['Volcanic-arc setting proposed for the 3.51 Ga dacitic lava; low strain and low metamorphic grade.'],
+ mins:['Iron ore and blue dust at Daitari–Tomka; chromite in the Sukinda ultramafic belt.'],
+ debate:['Relationship of the 3.51 Ga southern succession to the western belt.'],
+ refs:[['Mukhopadhyay, J. et al. (2008) Dating the oldest greenstone in India: 3.51-Ga dacitic lava, Southern Iron Ore Group. J. Geol. 116, 449–461','10.1086/590133']],
+ kw:['Daitari Southern Iron Ore Group','Sukinda chromite ultramafic']},
+
+{id:'nsmb',name:'North Singhbhum Mobile Belt and Singhbhum Shear Zone',alias:'Singhbhum Group · Dhanjori · Dalma',
+ poly:[[23.20,85.30],[23.20,86.90],[22.45,86.90],[22.45,86.30],[22.55,85.85],[22.62,85.55],[22.75,85.30]],
+ setting:'Supracrustal belt north of the Archean nucleus, between the Chotanagpur Granite-Gneiss Complex and the craton. The ~200 km arcuate Singhbhum Shear Zone (SSZ) separates the Chaibasa Formation (Singhbhum Group) from the Dhanjori Group and is a major Cu–U–P metallotect. The Dalma volcanic belt forms the spine of the belt.',
+ col:[
+  {n:'Younger granites and granophyre',r:'Intrusive',age:'~1.86 Ga (Arkasani Granophyre 1861 ± 6 Ma)',lith:'granophyre, soda granite, Kuilapal granite',p:'gr'},
+  {n:'Dalma Volcanics',r:'Formation',age:'Paleoproterozoic',lith:'bimodal mafic–felsic submarine volcanics, ultramafics, tuff',p:'vol'},
+  {n:'Dhalbhum Formation',r:'Formation · Singhbhum Group',age:'Proterozoic',lith:'phyllite, quartzite',p:'sh'},
+  {n:'Chaibasa Formation',r:'Formation · Singhbhum Group',age:'Proterozoic (debated)',lith:'mica schist, quartzite, garnet–staurolite–kyanite schist',p:'sch'},
+  {u:'Singhbhum Shear Zone — tectonic contact'},
+  {n:'Dhanjori Group',r:'Group',age:'Paleoproterozoic',lith:'metabasalt, quartzite–conglomerate, ultramafics',p:'vol'},
+  {u:'Unconformity / tectonic contact'},
+  {n:'Singhbhum Granite Complex',r:'Basement',age:'Archean',lith:'granite, gneiss',p:'gr'}],
+ struct:['Arcuate ~200 km Singhbhum Shear Zone, bifurcating to the east; prolonged ductile shearing ended before ~1.86 Ga.','Polyphase deformation and metamorphism across the mobile belt; the contact of the belt with the Singhbhum Granite marks a tectonic and metamorphic break.'],
+ mins:['Copper (Mosabani, Rakha, Surda), uranium (Jaduguda, Bhatin, Narwapahar, Turamdih) and apatite–magnetite along the SSZ; kyanite in the schists.'],
+ debate:['Rift basin versus convergent margin: flysch-type Chaibasa sediments and subduction-type Dhanjori volcanics point to convergence.','Age of the Singhbhum Group (Proterozoic versus late Mesoarchean); reported ages across the belt span 2.8–1.0 Ga.'],
+ refs:[['Saha, A.K. (1994) Crustal evolution of Singhbhum–North Orissa. Mem. Geol. Soc. India 27',''],['Configuration, geodynamic evolution and metallogeny of the Paleoproterozoic mobile belt, eastern India — J. King Saud Univ. Sci.','']],
+ kw:['Singhbhum Shear Zone','Dalma volcanics','Chaibasa Formation','Dhanjori Group']},
+
+{id:'sbg',name:'Singhbhum Granite Complex — Archean nucleus',alias:'Singhbhum craton core',
+ poly:[[22.55,85.85],[22.55,86.30],[22.20,86.45],[21.70,86.30],[21.60,85.80],[21.85,85.65],[22.15,85.80]],
+ setting:'Composite Paleo–Mesoarchean granitoid batholith forming the core of the craton, with relics of the Older Metamorphic Group (OMG) and tonalite gneiss (OMTG). Iron Ore Group greenstone belts flank it on the west, east and south; the North Singhbhum Mobile Belt lies to the north across the Singhbhum Shear Zone.',
+ col:[
+  {n:'Newer Dolerite dykes',r:'Intrusive',age:'Neoarchean–Paleoproterozoic',lith:'dolerite dykes',p:'dyke'},
+  {n:'Singhbhum Granite (several phases)',r:'Batholith',age:'~3.3–3.1 Ga',lith:'granite, granodiorite, tonalite–trondhjemite',p:'gr'},
+  {n:'Older Metamorphic Tonalite Gneiss (OMTG)',r:'Basement',age:'Paleoarchean',lith:'tonalite–trondhjemite gneiss',p:'gr'},
+  {n:'Older Metamorphic Group (OMG)',r:'Oldest supracrustals',age:'Paleoarchean',lith:'pelitic schist, quartzite, para- and orthoamphibolite',p:'sch'}],
+ struct:['Batholithic granitoid dome; the NNE–SSW grain of the surrounding belts wraps around it.','Cut by several Newer Dolerite dyke swarms.'],
+ mins:['Dimension stone; dyke-related and shear-hosted occurrences at the margins.'],
+ debate:['A 3.55 Ga zircon and detrital zircons of 3.95–2.91 Ga, plus xenocrysts up to 4.24 Ga, point to very old crust; a TTG pluton at Keonjhargarh–Bhaunra gives 3290 ± 8.6 Ma.'],
+ refs:[['Goswami, J.N. et al. (1995) 3.55 Ga old zircon from the Singhbhum–Orissa Iron Ore craton. Curr. Sci. 69',''],['Tait, J. et al. (2011) Possible juvenile Palaeoarchaean TTG magmatism in eastern India. Geol. Mag.','']],
+ kw:['Singhbhum Granite','Older Metamorphic Group Singhbhum']}
+];
+
+/* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3800)};
 const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const brg=(a,b,c,d)=>{const r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);const deg=(Math.atan2(y,x)/r+360)%360;return{deg:Math.round(deg),pt:['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(deg/22.5)%16]}};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const ld=t=>`<p class="ld">${esc(t)}</p>`;
+const pip=(la,lo,P)=>{let c=false;for(let i=0,k=P.length-1;i<P.length;k=i++){const [ai,oi]=P[i],[ak,ok]=P[k];if((ai>la)!==(ak>la)&&lo<(ok-oi)*(la-ai)/(ak-ai)+oi)c=!c}return c};
+const cen=P=>[P.reduce((s,p)=>s+p[0],0)/P.length,P.reduce((s,p)=>s+p[1],0)/P.length];
+const IC={fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+ ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'};
 
 /* ---------- Map ---------- */
 const map=L.map('map').setView([22.5,82.5],5);
@@ -172,53 +349,74 @@ const WMS='https://ogc.bgs.ac.uk/cgi-bin/BGS_GSI_Geology/wms?';
 const over={
   'Global geology (Macrostrat)':L.tileLayer('https://tiles.macrostrat.org/carto/{z}/{x}/{y}.png',{maxZoom:19,opacity:.6,attribution:'Geology © Macrostrat'}),
   'India geology 1:2M (GSI)':L.tileLayer.wms(WMS,{layers:'IND_GSI_2M_Geology',format:'image/png',transparent:true,version:'1.3.0',opacity:.6,attribution:'Geology © GSI via OneGeology/BGS'}),
-  'India thrusts 1:2M (GSI)':L.tileLayer.wms(WMS,{layers:'IND_GSI_2M_Thrusts',format:'image/png',transparent:true,version:'1.3.0',attribution:'© GSI'})
+  'India thrusts 1:2M (GSI)':L.tileLayer.wms(WMS,{layers:'IND_GSI_2M_Thrusts',format:'image/png',transparent:true,version:'1.3.0',attribution:'© GSI'}),
+  'Regional belt outlines':L.layerGroup()
 };
-over['Global geology (Macrostrat)'].addTo(map);
+over['Global geology (Macrostrat)'].addTo(map);over['Regional belt outlines'].addTo(map);
 L.control.layers(base,over).addTo(map);
 L.control.scale({imperial:false}).addTo(map);
+const Ctl=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar ctl');d.innerHTML=`<a href="#" id="bfs" title="Full-screen map" role="button" aria-label="Full-screen map">${IC.fs}</a><a href="#" id="bme" title="Go to my GPS position" role="button" aria-label="Go to my GPS position">${IC.me}</a>`;L.DomEvent.disableClickPropagation(d);return d}});
+new Ctl().addTo(map);
 $('#op').addEventListener('input',e=>{const v=e.target.value/100;over['Global geology (Macrostrat)'].setOpacity(v);over['India geology 1:2M (GSI)'].setOpacity(v);$('#opv').textContent=e.target.value+'%'});
 const nearLayer=L.layerGroup().addTo(map);
-let pin=null,me=null,acc=null,watchId=null,cur=null,runId=0,lastFix=null;
-map.on('click',e=>analyze(e.latlng.lat,e.latlng.lng,'Tapped on map'));
+let pin=null,me=null,acc=null,watchId=null,cur=null,runId=0,myPos=null,follow=false;
+map.on('click',e=>{follow=false;analyze(e.latlng.lat,e.latlng.lng,'Tapped on map',true)});
+
+/* ---------- Full screen ---------- */
+function toggleFs(force){const mc=$('#mapcol');const on=force??!mc.classList.contains('fs');
+  mc.classList.toggle('fs',on);document.body.classList.toggle('noscroll',on);$('#bfs').innerHTML=on?IC.ex:IC.fs;
+  try{if(on&&mc.requestFullscreen&&!document.fullscreenElement)mc.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  setTimeout(()=>map.invalidateSize(),250)}
+$('#bfs').addEventListener('click',e=>{e.preventDefault();toggleFs()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#mapcol').classList.contains('fs'))toggleFs(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mapcol').classList.contains('fs'))toggleFs(false)});
+$('#bme').addEventListener('click',e=>{e.preventDefault();if(myPos){follow=true;analyze(myPos.lat,myPos.lng,'My position ±'+myPos.acc+' m')}else locate()});
 
 /* ---------- Tabs ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.tab').forEach(d=>d.hidden=d.id!=='t-'+t);if(t==='note')renderNotes()}
 
 /* ---------- GPS ---------- */
-function showMe(p){const ll=[p.coords.latitude,p.coords.longitude];lastFix=p.coords;
-  if(!me){acc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.08,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map)}
+function showMe(p){const ll=[p.coords.latitude,p.coords.longitude];myPos={lat:ll[0],lng:ll[1],acc:Math.round(p.coords.accuracy)};
+  if(!me){acc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.08,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).bindTooltip('You').addTo(map)}
   else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(p.coords.accuracy)}
-  const l=$('#live');l.style.display='block';l.textContent=`GPS ${ll[0].toFixed(5)}, ${ll[1].toFixed(5)} · ±${Math.round(p.coords.accuracy)} m`+(p.coords.altitude!=null?` · GPS alt ${Math.round(p.coords.altitude)} m`:'')}
-const gpsErr=err=>toast(err.code===1?'Location permission denied — allow location for this site, or tap the map / type coordinates.':'No GPS fix: '+err.message);
-$('#gps').addEventListener('click',()=>{
-  if(!navigator.geolocation){toast('This browser has no GPS access. Type coordinates or tap the map.');return}
-  const b=$('#gps');b.disabled=true;b.textContent='Locating…';
-  const done=()=>{b.disabled=false;b.textContent='Use my GPS'};
-  navigator.geolocation.getCurrentPosition(p=>{done();showMe(p);analyze(p.coords.latitude,p.coords.longitude,'GPS fix ±'+Math.round(p.coords.accuracy)+' m')},e=>{done();gpsErr(e)},{enableHighAccuracy:true,timeout:25000,maximumAge:5000});
-});
+  const l=$('#live');l.style.display='block';let s=`GPS ${ll[0].toFixed(5)}, ${ll[1].toFixed(5)} · ±${myPos.acc} m`+(p.coords.altitude!=null?` · alt ${Math.round(p.coords.altitude)} m`:'');
+  if(cur&&!follow){const d=km(ll[0],ll[1],cur.lat,cur.lng),b=brg(ll[0],ll[1],cur.lat,cur.lng);s+=` · query point ${d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'} ${b.pt} (${b.deg}°)`}
+  l.textContent=s}
+const gpsErr=err=>toast(err.code===1?'Location permission denied. In Chrome: tap the icon left of the address → Permissions → Location → Allow, then reload.':'No GPS fix: '+err.message);
+function locate(){if(!navigator.geolocation){toast('This browser has no GPS access. Search a place or tap the map.');return}
+  const b=$('#gps');b.disabled=true;b.textContent='Locating…';const done=()=>{b.disabled=false;b.textContent='Use my GPS'};
+  navigator.geolocation.getCurrentPosition(p=>{done();follow=true;showMe(p);analyze(p.coords.latitude,p.coords.longitude,'GPS fix ±'+Math.round(p.coords.accuracy)+' m')},e=>{done();gpsErr(e)},{enableHighAccuracy:true,timeout:25000,maximumAge:5000})}
+$('#gps').addEventListener('click',locate);
 $('#track').addEventListener('click',e=>{const b=e.currentTarget;
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;b.setAttribute('aria-pressed','false');toast('Tracking stopped');return}
   if(!navigator.geolocation){toast('GPS not available');return}
-  b.setAttribute('aria-pressed','true');toast('Tracking — the panel refreshes when you move 500 m');
-  watchId=navigator.geolocation.watchPosition(p=>{showMe(p);const {latitude:la,longitude:lo}=p.coords;if(!cur||km(cur.lat,cur.lng,la,lo)>0.5)analyze(la,lo,'Tracking ±'+Math.round(p.coords.accuracy)+' m',true)},gpsErr,{enableHighAccuracy:true,maximumAge:5000});
-});
+  b.setAttribute('aria-pressed','true');follow=true;toast('Tracking on. Searching or tapping keeps the GPS dot live; use the target button to return.');
+  watchId=navigator.geolocation.watchPosition(p=>{showMe(p);const {latitude:la,longitude:lo}=p.coords;if(follow&&(!cur||km(cur.lat,cur.lng,la,lo)>0.5))analyze(la,lo,'Tracking ±'+Math.round(p.coords.accuracy)+' m',true)},gpsErr,{enableHighAccuracy:true,maximumAge:5000})});
 
-/* ---------- Coordinate entry ---------- */
+/* ---------- Search (places + coordinates) ---------- */
 function parseCoord(s){s=s.trim();
-  if(/[°'"’”NSEWnsew]/.test(s)&&/[NSEWnsew]/.test(s)){
+  if(/[NSEWnsew]$|[NSEWnsew][\s,]/.test(s)&&/[°'"’”]/.test(s)){
     const parts=[...s.matchAll(/(\d+(?:\.\d+)?)[^\d.NSEWnsew]+(?:(\d+(?:\.\d+)?)[^\d.NSEWnsew]+)?(?:(\d+(?:\.\d+)?)[^\d.NSEWnsew]*)?([NSEWnsew])/g)];
     if(parts.length===2){let lat,lng;for(const m of parts){let v=+m[1]+(+m[2]||0)/60+(+m[3]||0)/3600;const h=m[4].toUpperCase();if(h==='S'||h==='W')v=-v;if(h==='N'||h==='S')lat=v;else lng=v}if(lat!=null&&lng!=null)return[lat,lng]}
     return null}
-  const n=s.match(/-?\d+(?:\.\d+)?/g);return n&&n.length>=2?[+n[0],+n[1]]:null}
-$('#cform').addEventListener('submit',e=>{e.preventDefault();const c=parseCoord($('#coord').value);
-  if(!c||Math.abs(c[0])>90||Math.abs(c[1])>180){toast('Could not read that. Try 22.1523, 85.4987 or 22°09\'08"N 85°29\'55"E');return}
-  analyze(c[0],c[1],'Entered coordinates')});
+  const m=s.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/);return m?[+m[1],+m[2]]:null}
+async function search(q,box){q=q.trim();if(!q)return;
+  const c=parseCoord(q);
+  if(c){if(Math.abs(c[0])>90||Math.abs(c[1])>180){toast('Coordinates out of range');return}box.hidden=true;follow=false;analyze(c[0],c[1],'Entered coordinates');return}
+  box.hidden=false;box.innerHTML=ld('Searching places…');
+  const kbHits=KB.filter(r=>(r.name+' '+r.alias).toLowerCase().includes(q.toLowerCase()));
+  let res=[];try{res=await j(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&accept-language=en`)}catch(e){}
+  const items=[...kbHits.map(r=>{const c=cen(r.poly);return{name:r.name,sub:'Geological belt in GeoSite',lat:c[0],lon:c[1]}}),...res.map(r=>({name:r.name||r.display_name.split(',')[0],sub:r.display_name,lat:+r.lat,lon:+r.lon}))];
+  if(!items.length){box.innerHTML='<p class="empty" style="padding:12px">No place found. Try adding the district or state.</p>';return}
+  box.innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}<small>${esc(x.sub)}</small></button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const x=items[+b.dataset.i];box.hidden=true;follow=false;analyze(x.lat,x.lon,'Search: '+x.name);map.setView([x.lat,x.lon],13)}))}
+[['#sform','#sq','#sres'],['#fsform','#fsq','#fsres']].forEach(([f,i,r])=>{$(f).addEventListener('submit',e=>{e.preventDefault();search($(i).value,$(r))})});
+document.addEventListener('click',e=>{if(!e.target.closest('form'))document.querySelectorAll('.results').forEach(b=>b.hidden=true)});
 
 /* ---------- Data sources ---------- */
 async function revGeo(lat,lng){const d=await j(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1&accept-language=en`);const a=d.address||{};
-  return{local:a.village||a.hamlet||a.town||a.city||a.suburb||a.municipality||'',district:(a.state_district||a.county||a.district||'').replace(/\s+(district|tahsil|subdivision)$/i,''),state:a.state||a.region||'',country:a.country||'',label:d.display_name||''}}
+  return{local:a.village||a.hamlet||a.town||a.city||a.suburb||a.municipality||'',district:(a.state_district||a.county||a.district||'').replace(/\s+(district|tahsil|subdivision)$/i,''),state:a.state||a.region||'',country:a.country||''}}
 async function elevation(lat,lng){const d=await j(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`);return d.elevation&&d.elevation[0]}
 const SC=['large','medium','small','tiny'];
 async function macro(lat,lng){
@@ -228,73 +426,99 @@ async function macro(lat,lng){
   if(ids.length){try{const d=await j(`https://macrostrat.org/api/v2/defs/sources?source_id=${ids.join(',')}`);((d.success&&d.success.data)||[]).forEach(s=>src[s.source_id]=s)}catch(e){}}
   return{units,src}}
 const inIndia=(lat,lng)=>lat>6&&lat<37.5&&lng>68&&lng<97.5;
-const gsiUrl=(lat,lng,f)=>{const d=.01;return `${WMS}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=IND_GSI_2M_Geology&QUERY_LAYERS=IND_GSI_2M_Geology&STYLES=&FORMAT=image/png&CRS=EPSG:4326&BBOX=${lat-d},${lng-d},${lat+d},${lng+d}&WIDTH=101&HEIGHT=101&I=50&J=50&FEATURE_COUNT=3&INFO_FORMAT=${encodeURIComponent(f)}`};
-async function gsiInfo(lat,lng){if(!inIndia(lat,lng))return null;const url=gsiUrl(lat,lng,'text/html');
-  try{const r=await fetch(gsiUrl(lat,lng,'text/plain'));if(!r.ok)throw 0;const t=await r.text();
-    const rows=[...t.matchAll(/^\s*([A-Za-z_][\w ]*?)\s*=\s*'?([^'\n]*)'?\s*$/gm)].map(m=>[m[1].trim(),m[2].trim()]).filter(r=>r[1]&&!/^(gid|objectid|shape|fid|ogc_fid|id)$/i.test(r[0]));
-    return{url,rows,text:t}}catch(e){return{url,rows:[],blocked:true}}}
+const gsiUrl=(lat,lng,f,layer,d)=>`${WMS}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=${layer}&QUERY_LAYERS=${layer}&STYLES=&FORMAT=image/png&CRS=EPSG:4326&BBOX=${lat-d},${lng-d},${lat+d},${lng+d}&WIDTH=101&HEIGHT=101&I=50&J=50&FEATURE_COUNT=5&INFO_FORMAT=${encodeURIComponent(f)}`;
+const parseRows=t=>[...t.matchAll(/^\s*([A-Za-z_][\w ]*?)\s*=\s*'?([^'\n]*)'?\s*$/gm)].map(m=>[m[1].trim(),m[2].trim()]).filter(r=>r[1]&&!/^(gid|objectid|shape.*|fid|ogc_fid|id|shape_leng|shape_area)$/i.test(r[0]));
+async function gsiQuery(lat,lng,layer,d){const plain=gsiUrl(lat,lng,'text/plain',layer,d),html=gsiUrl(lat,lng,'text/html',layer,d);let t=null;
+  try{const r=await fetch(plain);if(r.ok)t=await r.text()}catch(e){}
+  if(t==null){try{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(plain));if(r.ok)t=await r.text()}catch(e){}}
+  return{url:html,text:t,rows:t?parseRows(t):[]}}
+async function gsiInfo(lat,lng){if(!inIndia(lat,lng))return null;
+  const [g,th]=await Promise.all([gsiQuery(lat,lng,'IND_GSI_2M_Geology',.01),gsiQuery(lat,lng,'IND_GSI_2M_Thrusts',.5)]);return{...g,thrust:th}}
 async function nearby(lat,lng){const d=await j(`https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=10000&ggslimit=30&prop=coordinates%7Cpageimages%7Cdescription&pithumbsize=120&format=json&origin=*`);
   return Object.values((d.query&&d.query.pages)||{}).map(p=>{const c=p.coordinates&&p.coordinates[0];return{t:p.title,desc:p.description||'',img:p.thumbnail&&p.thumbnail.source,la:c&&c.lat,lo:c&&c.lon,d:c?km(lat,lng,c.lat,c.lon):null}}).sort((a,b)=>(a.d??99)-(b.d??99))}
 async function wikiSearch(q,n){const d=await j(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=${n}&format=json&origin=*`);return(d.query&&d.query.search)||[]}
+function regionsAt(lat,lng){const inside=KB.filter(r=>pip(lat,lng,r.poly));if(inside.length)return{inside,near:null};
+  let best=null;KB.forEach(r=>{const c=cen(r.poly),d=km(lat,lng,c[0],c[1]);if(!best||d<best.d)best={r,d}});return{inside:[],near:best&&best.d<80?best:null}}
 
 /* ---------- Analyse a point ---------- */
 function analyze(lat,lng,how,quiet){
-  lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const id=++runId;cur={lat,lng,how,place:null,unit:''};
+  lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const id=++runId;cur={lat,lng,how,place:null,unit:'',regions:[]};
   if(!pin)pin=L.circleMarker([lat,lng],{radius:10,color:'#fff',weight:3,fillColor:'#b23a1e',fillOpacity:1}).addTo(map);else pin.setLatLng([lat,lng]);
   if(!quiet)map.setView([lat,lng],Math.max(map.getZoom(),12));
   try{history.replaceState(null,'','#'+lat+','+lng)}catch(e){}
-  $('#coord').value=lat+', '+lng;
+  const rg=regionsAt(lat,lng);cur.regions=rg.inside;
+  over['Regional belt outlines'].clearLayers();(rg.inside.length?rg.inside:rg.near?[rg.near.r]:[]).forEach(r=>L.polygon(r.poly,{color:'#b23a1e',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(over['Regional belt outlines']));
   $('#here').innerHTML=`<h2>Locating place…</h2><div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span><span>${esc(how)}</span></div>`;
-  $('#t-geo').innerHTML=ld('Reading geological maps at this point…');$('#t-rock').innerHTML=ld('Identifying rock types…');
-  $('#t-near').innerHTML=ld('Looking for nearby features…');$('#t-pap').innerHTML=ld('Searching research literature…');nearLayer.clearLayers();
+  $('#t-geo').innerHTML=regionHtml(rg)+`<div id="geo-live">${ld('Reading geological maps at this point…')}</div>`;
+  $('#t-rock').innerHTML=ld('Identifying rock types…');$('#t-near').innerHTML=ld('Looking for nearby features…');$('#t-pap').innerHTML=ld('Searching research literature…');nearLayer.clearLayers();
+  setChip(rg.inside.length?rg.inside[0].name:'Reading geology…');
   const pP=revGeo(lat,lng).catch(()=>null),pE=elevation(lat,lng).catch(()=>null),pU=macro(lat,lng).catch(()=>({units:[],src:{}})),pG=gsiInfo(lat,lng),pN=nearby(lat,lng).catch(()=>[]);
   Promise.all([pP,pE]).then(([p,e])=>{if(id!==runId)return;cur.place=p;renderHere(p,e,how)});
   Promise.all([pU,pG]).then(([u,g])=>{if(id!==runId)return;renderGeo(u,g);renderRocks(u,g,id)});
   Promise.all([pP,pN]).then(([p,n])=>{if(id===runId)renderNear(p,n,id)});
   Promise.all([pP,pU,pG]).then(([p,u,g])=>{if(id===runId)initPapers(p,u,g,id)});
 }
+function setChip(t){const c=$('#fschip');c.textContent=t;c.classList.toggle('on',!!t)}
 
 function renderHere(p,e,how){const {lat,lng}=cur;
   const title=p?(p.local||p.district||p.state||'Unnamed area'):'Location';
-  const sub=p?[p.local&&p.district?p.district+' district':p.district,p.state,p.country].filter(Boolean).join(', '):'Place name unavailable (offline or geocoder busy)';
+  const sub=p?[p.local&&p.district?p.district+' district':p.district,p.state,p.country].filter(Boolean).join(', '):'Place name unavailable';
+  let rel='';if(myPos&&!follow){const d=km(myPos.lat,myPos.lng,lat,lng),b=brg(myPos.lat,myPos.lng,lat,lng);rel=`<span>From you <b>${d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'} ${b.pt} (${b.deg}°)</b></span>`}
   $('#here').innerHTML=`<h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p>
-  <div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span>${e!=null?`<span>Elevation <b>${Math.round(e)} m</b> <span class="lbl">(DEM)</span></span>`:''}<span class="lbl">${esc(how)}</span></div>
+  <div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span>${e!=null?`<span>Elevation <b>${Math.round(e)} m</b> <span class="lbl">(DEM)</span></span>`:''}${rel}<span class="lbl">${esc(how)}</span></div>
   <div class="row"><input id="fnote" placeholder="Field note — outcrop, attitude, sample no." aria-label="Field note"><button id="save" class="primary" type="button">Save stop</button><button id="copy" type="button">Copy</button></div>`;
   $('#save').addEventListener('click',saveStop);
   $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${lat}, ${lng} — ${title}${sub?', '+sub:''}\nhttps://maps.google.com/?q=${lat},${lng}`);toast('Location copied')}catch(e){toast('Copy blocked by the browser')}});
 }
 
-const ageTxt=u=>{const bi=u.b_int_name||u.b_interval||'',ti=u.t_int_name||u.t_interval||'',ba=u.b_int_age??u.b_age,ta=u.t_int_age??u.t_age;
+/* ---------- Regional setting (stratigraphy, structure) ---------- */
+function colHtml(col){return `<div class="col">${col.map(l=>l.u?`<div class="unc">〰 ${esc(l.u)}</div>`:`<div class="lay"><div class="pat p-${l.p}"></div><div class="tx"><b>${esc(l.n)}</b><span class="lbl">${esc(l.r)} · ${esc(l.age)}</span><span>${esc(l.lith)}</span></div></div>`).join('')}</div>`}
+function regionCard(r,primary,note){return `<div class="card ${primary?'region':''}">
+  <p class="lbl">${note?esc(note)+' · ':''}Regional geological setting</p><h3>${esc(r.name)}</h3><p class="lbl">${esc(r.alias)}</p>
+  <p style="margin:8px 0 0">${esc(r.setting)}</p>
+  <h4>Stratigraphic succession <span class="lbl">(youngest at top)</span></h4>${colHtml(r.col)}
+  <h4>Structure</h4><ul>${r.struct.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+  <h4>Mineralisation</h4><ul>${r.mins.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+  <h4>Open questions</h4><ul>${r.debate.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+  <details><summary>Key references (${r.refs.length})</summary><ul>${r.refs.map(([t,doi])=>`<li><a href="${doi?'https://doi.org/'+esc(doi):'https://scholar.google.com/scholar?q='+encodeURIComponent(t)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></details>
+  <p class="lbl" style="margin-top:8px">Compiled from published literature. The belt boundary drawn on the map is approximate; confirm the unit on the GSI 1:50K sheet and in the field.</p></div>`}
+function regionHtml(rg){if(rg.inside.length)return rg.inside.map((r,i)=>regionCard(r,i===0,i?'Also overlaps':'')).join('');
+  if(rg.near)return regionCard(rg.near.r,false,`Nearest documented belt, ~${Math.round(rg.near.d)} km away`);return ''}
+
+const ageTxt=u=>{const bi=u.b_int_name||'',ti=u.t_int_name||'',ba=u.b_int_age??u.b_age,ta=u.t_int_age??u.t_age;
   const nm=bi&&ti&&bi!==ti?bi+' – '+ti:(bi||ti||u.best_int_name||u.age||'');return nm+(ba!=null&&ta!=null?` (${Math.round(+ba*10)/10}–${Math.round(+ta*10)/10} Ma)`:'')};
+const KEYF=/super|group|form|member|age|era|period|lith|rock|strat|unit|desc/i;
 function renderGeo(u,g){const {lat,lng}=cur,p=cur.place||{};let h='';
-  if(u.units.length){const top=u.units[0];cur.unit=top.strat_name||top.name||'';
-    h+=`<div class="card"><h3>Mapped units at this point</h3><p class="lbl">Macrostrat global geological map compilation — most detailed scale first</p>`+
+  if(g){const rows=[...g.rows].sort((a,b)=>KEYF.test(b[0])-KEYF.test(a[0]));
+    h+=`<div class="card"><h3>GSI 1:2M map unit (Supergroup · Group · Formation)</h3>`;
+    if(rows.length){h+=`<dl>${rows.map(r=>`<dt>${esc(cap(r[0].toLowerCase().replace(/_/g,' ')))}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;const grp=rows.find(r=>/group|form/i.test(r[0]));if(grp&&!cur.unit)cur.unit=grp[1]}
+    else if(g.text&&strip(g.text)&&!/no results/i.test(g.text))h+=`<pre>${esc(g.text.slice(0,1500))}</pre>`;
+    else if(g.text)h+=`<p class="empty">No GSI 1:2M polygon returned at this exact point.</p>`;
+    else h+=`<p class="lbl">Live GSI record (if it stays blank, use the link):</p><iframe class="gsi" src="${esc(g.url)}" title="GSI unit record" loading="lazy"></iframe>`;
+    const th=g.thrust;
+    h+=`<h4>Mapped thrusts within ~3 km</h4>`+(th&&th.rows.length?`<dl>${th.rows.map(r=>`<dt>${esc(cap(r[0].toLowerCase().replace(/_/g,' ')))}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:th&&th.text?'<p class="empty">None on the GSI 1:2M thrust layer.</p>':'<p class="empty">Thrust layer could not be read here; switch on "India thrusts" in Layers.</p>');
+    h+=`<div class="links" style="margin-top:10px"><a href="${esc(g.url)}" target="_blank" rel="noopener">GSI unit record</a><a href="${WMS}version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=IND_GSI_2M_Geology&format=image/png&STYLE=default" target="_blank" rel="noopener">GSI legend</a></div></div>`}
+  if(u.units.length){const top=u.units[0];if(!cur.unit)cur.unit=top.strat_name||top.name||'';
+    h+=`<div class="card"><h3>Global map units (Macrostrat)</h3><p class="lbl">Most detailed scale first. In India only small-scale world maps are available, so the regional card above is the more detailed source.</p>`+
     u.units.map(x=>{const s=u.src[x.source_id];const ref=s?[s.authors,s.ref_year,s.ref_title||s.name].filter(Boolean).join(', '):'';
       return `<div class="unit" style="margin-top:14px"><span class="sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(x.color||'')?x.color:'#ccc'}"></span><div>
       <b>${esc(x.name||'Unnamed unit')}</b> <span class="tag">${esc(cap(x.scale))} scale</span>
       <dl>${x.strat_name?`<dt>Stratigraphy</dt><dd>${esc(x.strat_name)}</dd>`:''}${ageTxt(x)?`<dt>Age</dt><dd>${esc(ageTxt(x))}</dd>`:''}${x.lith?`<dt>Lithology</dt><dd>${esc(x.lith)}</dd>`:''}</dl>
       ${x.descrip||x.comments?`<details><summary>Description</summary><p class="abs">${esc(x.descrip||'')} ${esc(x.comments||'')}</p></details>`:''}
       ${ref?`<p class="lbl">Source: ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(ref)}</a>`:esc(ref)}</p>`:''}</div></div>`}).join('')+`</div>`}
-  else h+=`<div class="card"><h3>Mapped units</h3><p class="empty">No unit returned by Macrostrat here (or the service is unreachable). Use the GSI layer and Bhukosh link below.</p></div>`;
-  if(g){h+=`<div class="card"><h3>GSI 1:2M geology (India)</h3>`;
-    if(g.rows.length)h+=`<dl>${g.rows.map(r=>`<dt>${esc(cap(r[0].toLowerCase().replace(/_/g,' ')))}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
-    else if(g.text&&strip(g.text))h+=`<pre>${esc(g.text.slice(0,1500))}</pre>`;
-    else h+=`<p class="empty">${g.blocked?'The GSI service did not allow an in-page read from this browser.':'No GSI unit returned at this exact point.'} Open the record directly:</p>`;
-    h+=`<div class="links" style="margin-top:8px"><a href="${esc(g.url)}" target="_blank" rel="noopener">GSI unit record</a><a href="${WMS}version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=IND_GSI_2M_Geology&format=image/png&STYLE=default" target="_blank" rel="noopener">GSI map legend</a></div></div>`}
   const q=encodeURIComponent([p.district||p.local,p.state].filter(Boolean).join(' '));
   h+=`<div class="card"><h3>Open this spot in</h3><div class="links">
-   ${inIndia(lat,lng)?'<a href="https://bhukosh.gsi.gov.in/Bhukosh/MapViewer.aspx" target="_blank" rel="noopener">GSI Bhukosh 1:50K maps</a>':''}
+   ${inIndia(lat,lng)?'<a href="https://bhukosh.gsi.gov.in/Bhukosh/MapViewer.aspx" target="_blank" rel="noopener">GSI Bhukosh 1:50K</a>':''}
    <a href="https://macrostrat.org/map/loc/${lng}/${lat}" target="_blank" rel="noopener">Macrostrat map</a>
-   <a href="https://portal.onegeology.org/OnegeologyGlobal/" target="_blank" rel="noopener">OneGeology portal</a>
    <a href="https://earth.google.com/web/@${lat},${lng},600a,3000d,35y,0h,45t,0r" target="_blank" rel="noopener">Google Earth 3D</a>
    <a href="https://www.mindat.org/search.php?search=${q}" target="_blank" rel="noopener">Mindat minerals</a>
-   <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Google Maps</a></div>
-   <p class="lbl" style="margin-top:8px">Macrostrat & GSI 1:2M are regional compilations — confirm contacts on the 1:50K Bhukosh sheet and in the field.</p></div>`;
-  $('#t-geo').innerHTML=h}
+   <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
+  const box=$('#geo-live');if(box)box.innerHTML=h;
+  setChip([cur.regions[0]&&cur.regions[0].name,cur.unit].filter(Boolean).join(' · ')||(u.units[0]&&u.units[0].name)||'')}
 
 /* ---------- Rocks ---------- */
-const ROCKS=['banded iron formation','banded hematite jasper','banded hematite quartzite','iron ore','manganese ore','granite','granodiorite','tonalite','trondhjemite','gneiss','migmatite','mica schist','schist','phyllite','slate','quartzite','marble','amphibolite','granulite','charnockite','khondalite','eclogite','greenstone','basalt','andesite','dacite','rhyolite','tuff','agglomerate','dolerite','gabbro','norite','anorthosite','diorite','syenite','pegmatite','peridotite','dunite','pyroxenite','serpentinite','komatiite','ultramafic','sandstone','siltstone','shale','mudstone','claystone','conglomerate','breccia','arkose','greywacke','limestone','dolomite','chert','jasper','laterite','bauxite','alluvium','tillite','coal','evaporite','carbonatite','kimberlite','lamprophyre','pillow lava','volcaniclastic','metasediment','metabasalt','metavolcanic','quartz vein','calc-silicate','lava','sand','gravel','clay','loess'];
-const WMAP={'bif':'Banded iron formation','banded iron formation':'Banded iron formation','banded hematite jasper':'Banded iron formation','banded hematite quartzite':'Banded iron formation','iron ore':'Iron ore','manganese ore':'Manganese','ultramafic':'Ultramafic rock','metasediment':'Metasedimentary rock','metasedimentary':'Metasedimentary rock','metavolcanic':'Metavolcanic rock','volcaniclastic':'Volcaniclastic rock','quartz vein':'Vein (geology)','calc-silicate':'Calc–silicate rock','greenstone':'Greenstone belt','sand':'Sand','clay':'Clay','lava':'Lava','mafic volcanic':'Mafic','felsic volcanic':'Felsic','metabasalt':'Metabasalt','mica schist':'Schist','sedimentary':'Sedimentary rock','volcanic':'Volcanic rock','plutonic':'Intrusive rock','metamorphic':'Metamorphic rock','unconsolidated':'Sediment','sediment':'Sediment'};
+const ROCKS=['banded iron formation','banded hematite jasper','banded hematite quartzite','iron ore','manganese ore','blue dust','granite','granodiorite','tonalite','trondhjemite','gneiss','migmatite','mica schist','schist','phyllite','slate','quartzite','marble','amphibolite','granulite','charnockite','khondalite','greenstone','basalt','metabasalt','andesite','dacite','rhyolite','tuff','dolerite','gabbro','anorthosite','diorite','syenite','granophyre','pegmatite','peridotite','dunite','pyroxenite','serpentinite','komatiite','chromitite','sandstone','siltstone','shale','conglomerate','breccia','arkose','greywacke','limestone','dolomite','chert','jasper','laterite','canga','bauxite','alluvium','coal','carbonatite','kimberlite','lamprophyre','pillow lava'];
+const WMAP={'bif':'Banded iron formation','banded iron formation':'Banded iron formation','banded hematite jasper':'Banded iron formation','banded hematite quartzite':'Banded iron formation','iron ore':'Iron ore','manganese ore':'Manganese','blue dust':'Iron ore','ultramafic':'Ultramafic rock','metasedimentary':'Metasedimentary rock','greenstone':'Greenstone belt','mica schist':'Schist','metabasalt':'Metabasalt','canga':'Canga','chromitite':'Chromitite','sedimentary':'Sedimentary rock','volcanic':'Volcanic rock','metamorphic':'Metamorphic rock','crystalline metamorphic rocks':'Metamorphic rock'};
 function liths(s){if(!s)return[];const out=[],re=/(major|minor)\s*:\s*\{([^}]*)\}/gi;let m,hit=false;
   while((m=re.exec(s))){hit=true;m[2].split(/[,;]/).forEach(x=>out.push({n:x,role:m[1].toLowerCase()}))}
   if(!hit)s.split(/[,;\/]|\band\b|\bor\b/i).forEach(x=>out.push({n:x,role:'mapped'}));
@@ -305,15 +529,17 @@ async function wiki(n){const t=WMAP[n]||cap(n);
   try{const d=await j(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(n+' rock geology')}&gsrlimit=1&prop=extracts%7Cpageimages&exintro=1&explaintext=1&exsentences=3&pithumbsize=320&format=json&origin=*`);
     const p=Object.values((d.query&&d.query.pages)||{})[0];if(p)return{title:p.title,ext:p.extract,img:p.thumbnail&&p.thumbnail.source,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))}}catch(e){}
   return null}
+const RANK={major:4,mapped:3,regional:2,minor:1,described:0};
 async function renderRocks(u,g,id){const found=new Map();
-  const add=(n,role,from)=>{if(!n)return;const k=n;const o=found.get(k)||{n,roles:new Set(),from:new Set()};o.roles.add(role);if(from)o.from.add(from);found.set(k,o)};
+  const add=(n,role,from)=>{if(!n)return;const o=found.get(n)||{n,roles:new Set(),from:new Set()};o.roles.add(role);if(from)o.from.add(from);found.set(n,o)};
+  const scan=(text,role,fromFn)=>{text=text.toLowerCase();ROCKS.forEach(r=>{if(new RegExp('\\b'+r.replace(/-/g,'\\-')+'s?\\b').test(text))add(r,role,fromFn(r))});if(/\bbhj\b/.test(text))add('banded hematite jasper',role,fromFn('bhj'))};
   u.units.forEach(x=>liths(x.lith).forEach(l=>add(l.n,l.role,x.name)));
-  const text=(u.units.map(x=>[x.name,x.descrip,x.comments,x.strat_name].join(' ')).join(' ')+' '+(g?g.rows.map(r=>r[1]).join(' ')+' '+(g.text||''):'')).toLowerCase();
-  ROCKS.forEach(r=>{if(new RegExp('\\b'+r.replace(/-/g,'\\-')+'s?\\b').test(text)&&![...found.keys()].some(k=>k.includes(r)))add(r,'described','map description')});
-  if(/\bbif\b/.test(text))add('banded iron formation','described','map description');
-  const list=[...found.values()].sort((a,b)=>(b.roles.has('major')-a.roles.has('major'))||(b.roles.has('mapped')-a.roles.has('mapped'))).slice(0,12);
-  if(!list.length){$('#t-rock').innerHTML='<p class="empty">No rock types could be read from the map units here. Check the Geology tab for the unit description.</p>';return}
-  $('#t-rock').innerHTML=`<p class="lbl">Rock types recorded for the mapped units at this point. Expect these at outcrop; verify in the field.</p><div class="rocks" id="rk">${list.map((r,i)=>`<article class="rock" id="rk${i}"><div class="ph">Loading…</div><div class="bd"><h3>${esc(r.n)}</h3><div>${[...r.roles].map(x=>`<span class="tag ${x==='major'?'acc':''}">${esc(x)}</span>`).join('')}</div></div></article>`).join('')}</div>`;
+  scan(u.units.map(x=>[x.name,x.descrip,x.comments,x.strat_name].join(' ')).join(' ')+' '+(g?g.rows.map(r=>r[1]).join(' '):''),'described',()=>'map description');
+  cur.regions.forEach(r=>r.col.forEach(l=>{if(l.lith)scan(l.lith,'regional',()=>l.n)}));
+  const best=o=>Math.max(...[...o.roles].map(x=>RANK[x]??0));
+  const list=[...found.values()].sort((a,b)=>best(b)-best(a)).slice(0,14);
+  if(!list.length){$('#t-rock').innerHTML='<p class="empty">No rock types could be read here. Check the Geology tab.</p>';return}
+  $('#t-rock').innerHTML=`<p class="lbl">Rock types from the mapped units and the regional succession at this point. "Regional" = recorded in the local stratigraphic column.</p><div class="rocks">${list.map((r,i)=>`<article class="rock" id="rk${i}"><div class="ph">Loading…</div><div class="bd"><h3>${esc(r.n)}</h3><div>${[...r.roles].map(x=>`<span class="tag ${x==='major'||x==='regional'?'acc':''}">${esc(x)}</span>`).join('')}</div></div></article>`).join('')}</div>`;
   const seenTitle=new Set();
   await Promise.all(list.map(async(r,i)=>{const w=await wiki(r.n);if(id!==runId)return;const el=$('#rk'+i);if(!el)return;
     const ph=el.querySelector('.ph'),bd=el.querySelector('.bd');
@@ -323,15 +549,15 @@ async function renderRocks(u,g,id){const found=new Map();
 }
 
 /* ---------- Nearby ---------- */
-const GEOKW=/\b(mine|mines|mining|hill|hills|range|river|dam|quarry|geolog|formation|falls|cave|valley|plateau|deposit|lake|ore|peak|gorge|fossil|volcan|spring|reserve|forest)\w*/i;
+const GEOKW=/\b(mine|mines|mining|hill|hills|range|river|dam|quarry|geolog|formation|falls|cave|valley|plateau|deposit|lake|ore|peak|gorge|fossil|spring)\w*/i;
 async function renderNear(p,n,id){let h='';
-  if(n.length){h+=`<div class="card"><h3>Within 10 km</h3><p class="lbl">Wikipedia-mapped places; landforms, mines and rivers marked. Tap a row to see it on the map.</p><div>${n.map((x,i)=>`<div class="near" data-i="${i}" role="button" tabindex="0"><span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ni"></span>'}</span><div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(x.t)}</a>${GEOKW.test(x.t+' '+x.desc)?' <span class="tag ok">landform / mine</span>':''}<div class="lbl">${esc(x.desc)}</div></div><span class="d">${x.d!=null?x.d.toFixed(1)+' km':''}</span></div>`).join('')}</div></div>`;
+  if(n.length){h+=`<div class="card"><h3>Within 10 km</h3><p class="lbl">Wikipedia-mapped places; tap a row to see it on the map.</p><div>${n.map((x,i)=>`<div class="near" data-i="${i}" role="button" tabindex="0"><span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ni"></span>'}</span><div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(x.t)}</a>${GEOKW.test(x.t+' '+x.desc)?' <span class="tag ok">landform / mine</span>':''}<div class="lbl">${esc(x.desc)}</div></div><span class="d">${x.d!=null?x.d.toFixed(1)+' km':''}</span></div>`).join('')}</div></div>`;
     n.forEach(x=>{if(x.la!=null)L.circleMarker([x.la,x.lo],{radius:5,color:'#2f6f8f',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(x.t).addTo(nearLayer)})}
   else h+=`<div class="card"><h3>Within 10 km</h3><p class="empty">No mapped Wikipedia places nearby.</p></div>`;
   h+=`<div class="card" id="regional"><h3>Regional reading</h3>${ld('Finding regional geology articles…')}</div>`;
   $('#t-near').innerHTML=h;
   document.querySelectorAll('#t-near .near').forEach(el=>{const go=()=>{const x=n[+el.dataset.i];if(x.la!=null)map.setView([x.la,x.lo],14)};el.addEventListener('click',e=>{if(e.target.tagName!=='A')go()});el.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
-  const qs=[p&&p.district&&`geology ${p.district} ${p.state||''}`,p&&p.state&&`geology of ${p.state}`].filter(Boolean);
+  const qs=[...cur.regions.map(r=>r.kw[0]),p&&p.district&&`geology ${p.district} ${p.state||''}`,p&&p.state&&`geology of ${p.state}`].filter(Boolean).slice(0,3);
   let res=[];try{res=(await Promise.all(qs.map(q=>wikiSearch(q,5).catch(()=>[])))).flat()}catch(e){}
   if(id!==runId)return;const seen=new Set();res=res.filter(r=>!seen.has(r.title)&&seen.add(r.title));
   const box=$('#regional');if(box)box.innerHTML=`<h3>Regional reading</h3>`+(res.length?`<div class="list">${res.map(r=>`<div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="lbl">${esc(strip(r.snippet))}…</div></div>`).join('')}</div>`:'<p class="empty">No regional articles found.</p>');
@@ -339,7 +565,7 @@ async function renderNear(p,n,id){let h='';
 
 /* ---------- Papers ---------- */
 let papers=[],pctx={terms:[]};
-const STOP=new Set(['geology','geological','district','state','india','the','and','of','in','group','formation','area','region','rock','rocks','east','west','north','south','with','unit']);
+const STOP=new Set(['geology','geological','district','state','india','the','and','of','in','group','formation','area','region','rock','rocks','east','west','north','south','with','unit','western','eastern','southern','northern']);
 const toks=s=>String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w));
 function inv(ix){if(!ix)return'';const a=[];for(const[w,ps]of Object.entries(ix))for(const p of ps)a[p]=w;return a.filter(Boolean).join(' ')}
 async function oa(q){const d=await j(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per_page=25`);
@@ -349,11 +575,12 @@ async function cr(q){const d=await j(`https://api.crossref.org/works?query=${enc
 function initPapers(p,u,g,id){p=p||{};
   const units=[...new Set(u.units.map(x=>(x.strat_name||'').split(/[;,]/)[0].trim()).filter(s=>s&&s.length<60))].slice(0,2);
   const gsiUnit=g&&g.rows.map(r=>r[1]).find(v=>/group|formation|supergroup|complex|belt/i.test(v));
+  const kw=cur.regions.flatMap(r=>r.kw);
   const loc=[p.district||p.local,p.state].filter(Boolean).join(' ');
-  const qs=[loc&&loc+' geology',p.local&&p.local!==p.district&&p.local+' geology',units[0]&&units[0]+' '+(p.state||''),gsiUnit&&gsiUnit+' '+(p.state||'')].filter(Boolean);
+  const qs=[...new Set([kw[0],kw[1],p.local&&p.local+' geology',loc&&loc+' geology',gsiUnit&&gsiUnit+' '+(p.state||''),units[0]&&units[0]+' '+(p.state||'')].filter(Boolean))].slice(0,4);
   if(!qs.length)qs.push(`${cur.lat.toFixed(1)} ${cur.lng.toFixed(1)} geology`);
-  const chips=[...new Set([p.local,p.district,p.state,...units,gsiUnit,'iron ore','structure','geochemistry','petrology','geochronology','mineralization','stratigraphy'].filter(Boolean))];
-  pctx={terms:[...new Set([p.local,p.district,p.state,...units,gsiUnit].flatMap(toks))],chips,q:qs[0]};
+  const chips=[...new Set([...kw,p.local,p.district,p.state,...units,gsiUnit,'stratigraphy','structure','geochronology','geochemistry','iron ore genesis','mineralization'].filter(Boolean))];
+  pctx={terms:[...new Set([p.local,p.district,p.state,...units,gsiUnit,...kw].flatMap(toks))]};
   $('#t-pap').innerHTML=`<form id="pform" class="row"><input id="pq" value="${esc(qs[0])}" aria-label="Paper search"><button class="primary" type="submit">Search</button></form>
   <div class="chips" id="pchips">${chips.map(c=>`<button type="button" aria-pressed="false">${esc(c)}</button>`).join('')}</div>
   <div class="row" style="justify-content:space-between"><span class="lbl" id="pcount"></span><label class="lbl">Sort <select id="psort"><option value="rel">Most relevant</option><option value="new">Newest</option><option value="cit">Most cited</option></select></label></div>
@@ -363,7 +590,7 @@ function initPapers(p,u,g,id){p=p||{};
   $('#psort').addEventListener('change',renderPapers);
   runPapers(qs,id)}
 async function runPapers(qs,id){$('#plist').innerHTML=ld('Searching OpenAlex and Crossref…');
-  const tasks=[...qs.map(q=>oa(q).catch(()=>[])),cr(qs[0]).catch(()=>[])];const all=(await Promise.all(tasks)).flat();if(id!==runId)return;
+  const all=(await Promise.all([...qs.map(q=>oa(q).catch(()=>[])),cr(qs[0]).catch(()=>[])])).flat();if(id!==runId)return;
   const seen=new Map();all.forEach(x=>{const k=(x.doi||x.title).toLowerCase();const o=seen.get(k);if(!o)seen.set(k,x);else{o.abs=o.abs||x.abs;o.oa=o.oa||x.oa;o.cites=Math.max(o.cites,x.cites);if(o.src!==x.src)o.src='OpenAlex + Crossref'}});
   let list=[...seen.values()].filter(x=>x.title);const terms=pctx.terms;
   list.forEach(x=>{const t=x.title.toLowerCase(),a=(x.abs||'').toLowerCase();x.score=terms.reduce((s,w)=>s+(t.includes(w)?3:0)+(a.includes(w)?1:0),0)+Math.log10(1+x.cites)*.3});
@@ -379,20 +606,19 @@ function renderPapers(){const s=$('#psort')?$('#psort').value:'rel';
 
 /* ---------- Notebook ---------- */
 function saveStop(){if(!cur)return;const p=cur.place||{};const notes=store.get('geosite-notes',[]);
-  notes.unshift({id:Date.now(),t:new Date().toISOString(),lat:cur.lat,lng:cur.lng,place:[p.local,p.district,p.state].filter(Boolean).join(', '),unit:cur.unit,acc:lastFix?Math.round(lastFix.accuracy):null,note:($('#fnote')||{}).value||''});
+  notes.unshift({id:Date.now(),t:new Date().toISOString(),lat:cur.lat,lng:cur.lng,place:[p.local,p.district,p.state].filter(Boolean).join(', '),belt:cur.regions[0]?cur.regions[0].name:'',unit:cur.unit,acc:myPos&&follow?myPos.acc:null,note:($('#fnote')||{}).value||''});
   store.set('geosite-notes',notes);if($('#fnote'))$('#fnote').value='';toast('Stop saved to Notebook ('+notes.length+')')}
 function renderNotes(){const n=store.get('geosite-notes',[]);
   $('#t-note').innerHTML=`<div class="row" style="margin-bottom:12px"><button id="xk" type="button">Export KML</button><button id="xc" type="button">Export CSV</button><span class="lbl">${n.length} stops · stored in this browser only</span></div>`+
   (n.length?n.map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(x.place||'Stop')}</b><span class="lbl">${esc(new Date(x.t).toLocaleString())}</span></div>
-   <div class="facts"><span>Lat <b>${x.lat}</b></span><span>Long <b>${x.lng}</b></span>${x.acc!=null?`<span>±${x.acc} m</span>`:''}</div>${x.unit?`<div class="lbl">Unit: ${esc(x.unit)}</div>`:''}${x.note?`<p style="margin:6px 0">${esc(x.note)}</p>`:''}
+   <div class="facts"><span>Lat <b>${x.lat}</b></span><span>Long <b>${x.lng}</b></span>${x.acc!=null?`<span>±${x.acc} m</span>`:''}</div>${x.belt?`<div class="lbl">Belt: ${esc(x.belt)}</div>`:''}${x.unit?`<div class="lbl">Unit: ${esc(x.unit)}</div>`:''}${x.note?`<p style="margin:6px 0">${esc(x.note)}</p>`:''}
    <div class="row"><button type="button" data-go="${x.id}">Open</button><button type="button" data-del="${x.id}">Delete</button></div></div>`).join(''):'<p class="empty">No stops yet. Query a location and press Save stop.</p>');
   $('#xk').addEventListener('click',()=>dl('GeoSite_stops.kml',kml(n),'application/vnd.google-earth.kml+xml'));
   $('#xc').addEventListener('click',()=>dl('GeoSite_stops.csv',csv(n),'text/csv'));
-  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const x=n.find(y=>y.id==b.dataset.go);if(x){analyze(x.lat,x.lng,'From notebook');showTab('geo')}}));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const x=n.find(y=>y.id==b.dataset.go);if(x){follow=false;analyze(x.lat,x.lng,'From notebook');showTab('geo')}}));
   document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{store.set('geosite-notes',n.filter(y=>y.id!=b.dataset.del));renderNotes()}))}
-const xml=s=>esc(s);
-const kml=n=>`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>GeoSite field stops</name>${n.map(x=>`<Placemark><name>${xml(x.place||'Stop')}</name><description>${xml([x.t,x.unit&&'Unit: '+x.unit,x.note].filter(Boolean).join('\n'))}</description><Point><coordinates>${x.lng},${x.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`;
-const csv=n=>'time,lat,lng,accuracy_m,place,unit,note\n'+n.map(x=>[x.t,x.lat,x.lng,x.acc??'',x.place,x.unit,x.note].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+const kml=n=>`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>GeoSite field stops</name>${n.map(x=>`<Placemark><name>${esc(x.place||'Stop')}</name><description>${esc([x.t,x.belt&&'Belt: '+x.belt,x.unit&&'Unit: '+x.unit,x.note].filter(Boolean).join('\n'))}</description><Point><coordinates>${x.lng},${x.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`;
+const csv=n=>'time,lat,lng,accuracy_m,place,belt,unit,note\n'+n.map(x=>[x.t,x.lat,x.lng,x.acc??'',x.place,x.belt,x.unit,x.note].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 
 /* ---------- Start ---------- */
