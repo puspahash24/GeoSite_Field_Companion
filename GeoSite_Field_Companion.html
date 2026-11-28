@@ -106,6 +106,10 @@ details summary{cursor:pointer;color:var(--acc2);font-size:14px;min-height:32px;
 .p-sch{background:repeating-linear-gradient(170deg,#55606f 0 1.5px,#b8c3cf 1.5px 5px)}
 .p-qz{background:radial-gradient(#9a8a6a 1px,transparent 1.5px) 0 0/5px 5px,#f0e6cc}
 .p-gr{background:linear-gradient(90deg,#0000 44%,#8c3a52 44% 56%,#0000 56%) 0 0/14px 14px,linear-gradient(#0000 44%,#8c3a52 44% 56%,#0000 56%) 0 0/14px 14px,#eab0c0}
+.p-coal{background:repeating-linear-gradient(0deg,#111 0 3px,#cbbf9a 3px 9px,#7d7360 9px 11px)}
+.p-trap{background:linear-gradient(90deg,#0000 46%,#1c2328 46% 54%,#0000 54%) 0 0/14px 100%,#4a555e}
+.atlas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.atlas button{min-height:36px;padding:0 12px;border-radius:999px;font-weight:500;font-size:14px}
 .p-fault{background:repeating-linear-gradient(45deg,#b23a1e 0 3px,#f3d2c8 3px 9px)}
 .rocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .rock{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -179,6 +183,8 @@ iframe.gsi{width:100%;height:240px;border:1px solid var(--line);border-radius:8p
     <div id="here" class="here">
       <h2>Where are you mapping today?</h2>
       <p class="sub">Press <b>Use my GPS</b>, search a place or coordinates, or tap the map. GeoSite pulls the regional stratigraphy and structure, mapped units, rocks exposed, nearby features and research papers for that spot.</p>
+      <p class="lbl" style="margin:6px 0 0">Or browse India's cratons, basins and mobile belts:</p>
+      <div class="atlas" id="atlas"></div>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-t="geo" aria-selected="true">Geology</button>
@@ -204,6 +210,7 @@ iframe.gsi{width:100%;height:240px;border:1px solid var(--line);border-radius:8p
    Polygons are approximate extents, [lat, lng].
    Columns are listed youngest (top) to oldest (bottom).
    ========================================================= */
+const Ly=(n,r,age,lith,p)=>({n,r,age,lith,p}),Un=u=>({u});
 const KB=[
 {id:'wiog',name:'Western Iron Ore Group — Noamundi–Jamda–Koira valley',alias:'Bonai–Keonjhar (BK) belt · Noamundi–Koira basin',
  poly:[[22.42,85.22],[22.42,85.60],[22.00,85.62],[21.60,85.45],[21.55,85.05],[21.95,85.02],[22.20,85.15]],
@@ -317,7 +324,229 @@ const KB=[
  mins:['Dimension stone; dyke-related and shear-hosted occurrences at the margins.'],
  debate:['A 3.55 Ga zircon and detrital zircons of 3.95–2.91 Ga, plus xenocrysts up to 4.24 Ga, point to very old crust; a TTG pluton at Keonjhargarh–Bhaunra gives 3290 ± 8.6 Ma.'],
  refs:[['Goswami, J.N. et al. (1995) 3.55 Ga old zircon from the Singhbhum–Orissa Iron Ore craton. Curr. Sci. 69',''],['Tait, J. et al. (2011) Possible juvenile Palaeoarchaean TTG magmatism in eastern India. Geol. Mag.','']],
- kw:['Singhbhum Granite','Older Metamorphic Group Singhbhum']}
+ kw:['Singhbhum Granite','Older Metamorphic Group Singhbhum']},
+
+/* ===== Proterozoic and Phanerozoic basins (checked before the cratons they sit on) ===== */
+{id:'cud',name:'Cuddapah basin — Cuddapah Supergroup and Kurnool Group',alias:'Eastern Dharwar Craton · Purana basin',
+ poly:[[16.4,78.0],[16.4,79.3],[15.5,79.6],[14.5,79.6],[13.6,79.4],[13.6,78.8],[14.5,78.0],[15.5,77.9]],
+ setting:'Crescent-shaped intracratonic Purana basin on the Eastern Dharwar Craton. The older Cuddapah Supergroup (four groups) is overlain by the younger Kurnool Group; the eastern margin is the westward-thrust Nallamalai Fold Belt.',
+ col:[Ly('Nandyal Shale','Formation · Kurnool Group','Neoproterozoic','shale','sh'),Ly('Koilkuntla Limestone','Formation · Kurnool Group','Neoproterozoic','limestone','lst'),Ly('Paniam Quartzite','Formation · Kurnool Group','Neoproterozoic','quartzite','qz'),Ly('Owk Shale','Formation · Kurnool Group','Neoproterozoic','shale','sh'),Ly('Narji Limestone','Formation · Kurnool Group','Neoproterozoic','limestone (cement grade)','lst'),Ly('Banganapalle Quartzite','Formation · Kurnool Group','Neoproterozoic','quartzite with diamondiferous conglomerate','sed'),Un('Unconformity'),
+  Ly('Srisailam Quartzite','Formation (northern sub-basin)','Mesoproterozoic','quartzite, shale','qz'),Ly('Cumbum Formation','Formation · Nallamalai Group','Mesoproterozoic','phyllite, shale, dolomite, quartzite','sh'),Ly('Bairenkonda Quartzite','Formation · Nallamalai Group','Mesoproterozoic','quartzite','qz'),Un('Unconformity'),
+  Ly('Gandikota Quartzite','Formation · Chitravati Group','Paleo–Mesoproterozoic','quartzite','qz'),Ly('Tadpatri Formation','Formation · Chitravati Group','Paleoproterozoic','shale, dolomite, tuff, mafic sills','sh'),Ly('Pulivendla Quartzite','Formation · Chitravati Group','Paleoproterozoic','quartzite, conglomerate','qz'),Un('Disconformity'),
+  Ly('Vempalle Formation','Formation · Papaghni Group','Paleoproterozoic (~1.9 Ga sills)','stromatolitic dolomite, shale, mafic flows and sills','lst'),Ly('Gulcheru Quartzite','Formation · Papaghni Group','Paleoproterozoic','quartzite, conglomerate','qz'),Un('Unconformity'),
+  Ly('Dharwar granite–greenstone basement','Basement','Archean','granite, gneiss, greenstone','gr')],
+ struct:['Western half gently dipping and little deformed; eastern Nallamalai Fold Belt folded and thrust westward.','Kurnool Group rests in separate sub-basins (Kurnool, Palnad) on the older Cuddapah rocks.'],
+ mins:['Uranium in Vempalle dolomite (Tummalapalle) and at the basin unconformity (Lambapur–Peddagattu).','Barytes (Mangampeta), chrysotile asbestos (Pulivendla), diamonds (Banganapalle), cement limestone (Narji).'],
+ debate:['Exact depositional ages of the Nallamalai and Kurnool groups.'],
+ refs:[['Nagaraja Rao, B.K. et al. (1987) Stratigraphy, structure and evolution of the Cuddapah basin. Mem. Geol. Soc. India 6',''],['Saha, D. & Tripathy, V. (2012) Palaeoproterozoic sedimentation in the Cuddapah Basin','']],
+ kw:['Cuddapah basin stratigraphy','Kurnool Group','Vempalle Formation']},
+
+{id:'kal',name:'Kaladgi basin — Bagalkot and Badami groups',alias:'Kaladgi Supergroup · Western Dharwar Craton',
+ poly:[[16.4,74.6],[16.4,76.2],[15.8,76.2],[15.6,75.3],[15.8,74.6]],
+ setting:'Purana basin on the Western Dharwar Craton, built on granite gneiss and the Hungund greenstones. An angular unconformity separates the deformed Bagalkot Group from the nearly flat Badami Group.',
+ col:[Ly('Katageri Formation','Formation · Badami Group','Neoproterozoic (~0.9–0.8 Ga)','shale, limestone','sh'),Ly('Kerur Formation','Formation · Badami Group','Neoproterozoic','quartz arenite (Cave Temple Arenite), conglomerate','sed'),Un('Angular unconformity (gap of up to ~1000 Myr)'),
+  Ly('Simikeri Subgroup','Subgroup · Bagalkot Group','Mesoproterozoic','argillite, dolomite, quartzite, chert breccia','sh'),Ly('Lokapur Subgroup','Subgroup · Bagalkot Group','Late Paleo–Mesoproterozoic','Saundatti Quartzite (basal), Yargatti Formation argillite and stromatolitic dolomite','lst'),Un('Unconformity'),
+  Ly('Dharwar granite gneiss and Hungund schists','Basement','Archean','granite gneiss, greenstone','gr')],
+ struct:['Deformation is concentrated in the basin centre; the Bagalkot Group is pervasively folded, unlike most Purana basins.','Badami Group nearly undeformed.'],
+ mins:['Limestone and dolomite; minor uranium and base-metal shows.'],
+ debate:['Bagalkot age (late Paleoproterozoic–Mesoproterozoic) and the length of the Bagalkot–Badami hiatus.'],
+ refs:[['Jayaprakash, A.V. et al. (1987) Geology of the Kaladgi–Badami basin. Mem. Geol. Soc. India 6',''],['Age of Kaladgi Supergroup (NCESS)','']],
+ kw:['Kaladgi basin','Bagalkot Group','Badami Group']},
+
+{id:'bhima',name:'Bhima basin — Bhima Group',alias:'Purana basin · Eastern Dharwar Craton',
+ poly:[[17.4,76.4],[17.4,77.3],[16.5,77.3],[16.5,76.4]],
+ setting:'Small, flat-lying Neoproterozoic basin (~270 m thick) on Eastern Dharwar granites, exposed as narrow E–W en-echelon strips; partly covered by Deccan Traps to the north.',
+ col:[Ly('Harwal Shale','Formation · Andola Subgroup','Neoproterozoic (~0.9–0.8 Ga)','shale','sh'),Ly('Katamadevarahalli Limestone','Formation · Andola Subgroup','Neoproterozoic','limestone','lst'),Ly('Halkal Shale','Formation · Andola Subgroup','Neoproterozoic','shale','sh'),Un('Disconformity'),
+  Ly('Shahabad Limestone','Formation · Sedam Subgroup','Neoproterozoic','limestone, limestone–marl rhythmite (cement grade)','lst'),Ly('Rabanpalli Formation','Formation · Sedam Subgroup','Neoproterozoic','conglomerate, sandstone, shale','sed'),Un('Unconformity'),
+  Ly('Eastern Dharwar granite','Basement','Neoarchean','granite','gr')],
+ struct:['Flat-lying beds in faulted E–W strips; possibly a failed E–W rift.'],
+ mins:['Shahabad Limestone for cement; uranium at Gogi in the limestone along faults.'],
+ debate:['Correlation with the Badami and Kurnool groups.'],
+ refs:[['Kale, V.S. et al. (1990) Stratigraphy of the Bhima Group. J. Palaeont. Soc. India 35','']],
+ kw:['Bhima basin','Shahabad Limestone']},
+
+{id:'pg',name:'Pranhita–Godavari valley — Gondwana and Pakhal basins',alias:'Godavari rift · Dharwar–Bastar boundary',
+ poly:[[19.9,78.8],[19.9,79.6],[18.5,80.4],[17.4,81.6],[16.9,81.0],[17.8,80.0],[19.2,79.0]],
+ setting:'NW–SE rift between the Dharwar and Bastar cratons. Proterozoic Pakhal, Penganga and Sullavai rocks on the flanks; Permian–Cretaceous Gondwana fill in the axis with the Singareni coalfields.',
+ col:[Ly('Chikiala and Gangapur formations','Formation · Upper Gondwana','Jurassic–Cretaceous','sandstone, ferruginous sandstone','sed'),Ly('Kota Formation','Formation · Upper Gondwana','Jurassic','limestone, sandstone','lst'),Ly('Maleri and Dharmaram formations','Formation','Triassic','red clay, sandstone','sh'),Ly('Kamthi Formation','Formation · Lower Gondwana','Late Permian','sandstone, red shale','sed'),Ly('Barren Measures','Formation · Lower Gondwana','Permian','shale, ironstone','sh'),Ly('Barakar Formation','Formation · Lower Gondwana','Early Permian','sandstone, shale, coal','coal'),Ly('Talchir Formation','Formation · Lower Gondwana','Late Carboniferous–Early Permian','tillite, varved shale','sed'),Un('Unconformity'),
+  Ly('Sullavai Group','Group','Neoproterozoic','red sandstone','sed'),Ly('Penganga Group','Group','Neoproterozoic','limestone (Chanda Limestone), shale','lst'),Ly('Pakhal Supergroup (Mallampalli and Mulug subgroups)','Supergroup','Paleo–Mesoproterozoic','quartzite, dolomite, shale','lst'),Un('Unconformity'),
+  Ly('Dharwar and Bastar gneisses','Basement','Archean','granite gneiss','gr')],
+ struct:['NW–SE half-grabens bounded by basin-margin faults; Proterozoic belts on both flanks.'],
+ mins:['Coal (Singareni, Wardha valley), limestone (Penganga, Chanda), clays.'],
+ debate:['Ages of the Pakhal, Penganga and Sullavai successions.'],
+ refs:[['Chaudhuri, A.K. et al. (2002) Proterozoic rift basins of the Pranhita–Godavari valley',''],['Ramakrishnan, M. & Vaidyanadhan, R. (2008) Geology of India. Geol. Soc. India','']],
+ kw:['Pranhita-Godavari Gondwana','Pakhal Supergroup','Singareni coalfield']},
+
+{id:'chh',name:'Chhattisgarh basin — Chhattisgarh Supergroup',alias:'Bastar Craton · Purana basin',
+ poly:[[22.6,81.6],[22.6,83.4],[21.6,83.4],[20.9,82.9],[20.9,81.3],[21.6,81.0]],
+ setting:'Largest Purana basin on the Bastar Craton (~2.3 km of strata). Four groups: Singhora (proto-basin), Chandarpur, Raipur and Kharsiya; the Raipur Group fills the Hirri and Baradwar sub-basins separated by the Sonakhan high.',
+ col:[Ly('Maniari Shale','Formation · Raipur Group','Meso–Neoproterozoic','purple shale, dolomite, gypsum','sh'),Ly('Hirri Dolomite','Formation · Raipur Group','Mesoproterozoic','grey dolomite','lst'),Ly('Tarenga Shale','Formation · Raipur Group','Mesoproterozoic','dolomitic shale, shale–chert, purple shale','sh'),Ly('Chandi Limestone','Formation · Raipur Group','Mesoproterozoic','stromatolitic dolomite and limestone','lst'),Ly('Gunderdehi Shale','Formation · Raipur Group','Mesoproterozoic','shale with limestone interbeds, ignimbrite','sh'),Ly('Charmuria Limestone','Formation · Raipur Group','Mesoproterozoic','phosphatic limestone, ferruginous limestone, chert','lst'),
+  Ly('Kansapathar Sandstone','Formation · Chandarpur Group','Mesoproterozoic','glauconitic sandstone','sed'),Ly('Chaporadih Formation','Formation · Chandarpur Group','Mesoproterozoic','shale, siltstone','sh'),Ly('Lohardih Formation','Formation · Chandarpur Group','Mesoproterozoic','conglomerate, sandstone','sed'),
+  Ly('Bhalukona Formation','Formation · Singhora Group','Mesoproterozoic (~1.5–1.3 Ga)','sandstone, shale','sed'),Ly('Saraipali Formation','Formation · Singhora Group','Mesoproterozoic','shale, porcellanite, tuff','sh'),Ly('Rehtikhol Formation','Formation · Singhora Group','Mesoproterozoic','conglomerate, sandstone (alluvial fan)','sed'),Un('Unconformity'),
+  Ly('Bastar granitoids and Sonakhan Group','Basement','Archean–Paleoproterozoic','granite, gneiss, greenstone','gr')],
+ struct:['Largely undeformed, gently dipping strata; basic dykes and sills at several levels (1420 Ma diabase in the Singhora Group).'],
+ mins:['Cement and flux limestone (Raipur Group: Bhilai, Raipur belt); uranium and polymetallic sulphides in the Singhora Group.'],
+ debate:['Formation names vary between sub-basins (e.g. Saradih = Chandi; Churtela = Tarenga).'],
+ refs:[['Das, D.P. et al. (2001) Stratigraphy of the Chhattisgarh Supergroup',''],['Singh, V.K. & Sharma, M. (2022) Carbonaceous compressions from the Singhora Group. Front. Earth Sci.','10.3389/feart.2022.825430']],
+ kw:['Chhattisgarh Supergroup','Raipur Group','Singhora Group']},
+
+{id:'vin',name:'Vindhyan basin — Vindhyan Supergroup',alias:'Semri · Kaimur · Rewa · Bhander groups',pt:[24.5,81.5],
+ poly:[[26.8,75.6],[26.8,76.9],[25.6,77.6],[24.95,78.3],[25.0,80.3],[25.2,81.0],[25.0,83.6],[24.2,83.6],[24.0,81.0],[23.4,78.0],[23.6,75.8],[24.6,75.0],[25.8,75.3]],
+ setting:'One of the largest Proterozoic sedimentary basins in the world, wrapping around the Bundelkhand Craton. Bounded by the Great Boundary Fault (west) and the Son–Narmada lineament (south). Lower Vindhyan (Semri Group) and Upper Vindhyan (Kaimur, Rewa, Bhander groups) are separated by a major unconformity.',
+ col:[Ly('Maihar / Upper Bhander Sandstone','Formation · Bhander Group','Neoproterozoic','sandstone','sed'),Ly('Sirbu Shale','Formation · Bhander Group','Neoproterozoic','shale','sh'),Ly('Bhander (Lakheri) Limestone','Formation · Bhander Group','Neoproterozoic','limestone','lst'),Ly('Ganurgarh Shale','Formation · Bhander Group','Neoproterozoic','shale','sh'),
+  Ly('Upper and Lower Rewa Sandstone, Jhiri and Panna shales','Formations · Rewa Group','Meso–Neoproterozoic','sandstone, shale, diamondiferous conglomerate','sed'),Ly('Kaimur Sandstone and Bijaigarh Shale','Formations · Kaimur Group','Mesoproterozoic','sandstone, carbonaceous shale','sed'),Un('Major unconformity (Lower/Upper Vindhyan)'),
+  Ly('Rohtas Limestone','Formation · Semri Group','Paleo–Mesoproterozoic (~1.6 Ga)','limestone, shale','lst'),Ly('Kheinjua Formation','Formation · Semri Group','Paleoproterozoic','glauconitic sandstone, olive shale','sh'),Ly('Porcellanite Formation','Formation · Semri Group','~1.63 Ga','silicified tuff (porcellanite)','vol'),Ly('Kajrahat Limestone','Formation · Semri Group','Paleoproterozoic','stromatolitic limestone','lst'),Ly('Arangi Shale and Deonar (basal) Formation','Formation · Semri Group','Paleoproterozoic','shale, conglomerate, sandstone','sed'),Un('Unconformity'),
+  Ly('Bundelkhand gneiss / Bijawar / Mahakoshal rocks','Basement','Archean–Paleoproterozoic','granite, gneiss, schist','gr')],
+ struct:['Broad, gently dipping basin; folding and faulting along the Great Boundary Fault and the Son valley margin.'],
+ mins:['Diamonds (Majhgawan kimberlite, Panna; Rewa conglomerates), cement limestone, sandstone building stone, glass sand.'],
+ debate:['Age of the Upper Vindhyan (about 1.0 Ga versus Ediacaran) and claims of early fossils.'],
+ refs:[['Ray, J.S. (2006) Age of the Vindhyan Supergroup: a review. J. Earth Syst. Sci. 115',''],['Bose, P.K. et al. (2001) Sedimentation patterns during the Precambrian: Vindhyan','']],
+ kw:['Vindhyan Supergroup','Semri Group','Vindhyan basin age']},
+
+{id:'mar',name:'Marwar basin — Marwar Supergroup and Malani Igneous Suite',alias:'Western Rajasthan',
+ poly:[[28.5,71.5],[28.5,74.0],[27.0,74.2],[26.0,73.6],[25.8,72.5],[26.8,71.3]],
+ setting:'Flat-lying Ediacaran–Cambrian sedimentary basin west of the Aravalli range, resting on the Neoproterozoic Malani Igneous Suite (one of the largest felsic igneous provinces).',
+ col:[Ly('Nagaur Group','Group','Cambrian','Nagaur and Tunklian sandstones, red beds','sed'),Ly('Hanseran Evaporite Group','Group','Ediacaran–Cambrian','halite, potash, anhydrite (subsurface)','lst'),Ly('Bilara Group','Group','Ediacaran','dolomite and limestone (Dhanapa, Gotan, Pondlo)','lst'),Ly('Jodhpur Group','Group','Ediacaran','Sonia and Girbhakar sandstones, Pokaran boulder bed','sed'),Un('Unconformity'),
+  Ly('Malani Igneous Suite','Igneous suite','~770–750 Ma','rhyolite, welded tuff, Siwana and Jalor granites','vol'),Ly('Delhi Supergroup / Erinpura granite','Basement','Proterozoic','schist, granite','gr')],
+ struct:['Largely undeformed, gently dipping beds; Siwana ring complex in the Malani suite.'],
+ mins:['Jodhpur sandstone (building stone), limestone, gypsum, potash and halite.'],
+ debate:['Exact Ediacaran–Cambrian boundary within the Bilara and Nagaur groups.'],
+ refs:[['Pareek, H.S. (1984) Pre-Quaternary geology of western Rajasthan. Mem. GSI 116','']],
+ kw:['Marwar Supergroup','Malani Igneous Suite']},
+
+{id:'dam',name:'Damodar valley Gondwana basins — Jharia, Bokaro, Raniganj',alias:'Gondwana Supergroup',
+ poly:[[24.0,85.6],[24.0,87.3],[23.4,87.3],[23.4,85.6]],
+ setting:'E–W chain of Permian–Triassic half-grabens on the Chotanagpur Granite Gneiss Complex, holding India\'s main coking-coal fields.',
+ col:[Ly('Supra-Panchet (Mahadeva) Formation','Formation','Middle–Late Triassic','coarse sandstone, red clay','sed'),Ly('Panchet Formation','Formation','Early Triassic','sandstone, red–green shale','sh'),Ly('Raniganj Formation','Formation · Damuda Group','Late Permian','sandstone, shale, coal seams','coal'),Ly('Barren Measures','Formation · Damuda Group','Middle Permian','carbonaceous shale with ironstone','sh'),Ly('Barakar Formation','Formation · Damuda Group','Early Permian','sandstone, shale, thick coal seams','coal'),Ly('Karharbari Formation','Formation','Early Permian','conglomerate, sandstone, coal','sed'),Ly('Talchir Formation','Formation','Late Carboniferous–Early Permian','tillite, varved shale, sandstone','sed'),Un('Unconformity'),
+  Ly('Chotanagpur Granite Gneiss Complex','Basement','Proterozoic','granite gneiss, migmatite','gr')],
+ struct:['Half-grabens with faulted southern margins; lamprophyre and dolerite dykes and sills that locally burn the coal.'],
+ mins:['Coking coal (Jharia, Bokaro), thermal coal (Raniganj), fireclay.'],
+ debate:['Correlation of coal seams between fields.'],
+ refs:[['Mukhopadhyay, G. et al. (2010) Stratigraphic correlation of Gondwana basins. J. Geol. Soc. India','']],
+ kw:['Jharia coalfield Gondwana','Barakar Formation','Raniganj Formation']},
+
+{id:'deccan',name:'Deccan Traps — Western Ghats sequence',alias:'Deccan Volcanic Province',
+ poly:[[23.6,71.0],[23.6,76.5],[22.8,80.5],[21.2,80.3],[19.5,78.5],[17.5,77.5],[15.8,74.5],[16.5,73.3],[19.5,72.7],[21.5,72.6]],
+ setting:'Flood basalt province (~66 Ma) covering the northern Dharwar Craton, western Bastar and the Narmada region. In the Western Ghats the lava pile is split by geochemistry into three subgroups and eleven formations.',
+ col:[Ly('Laterite and bauxite caps','Surficial cover','Cenozoic','laterite, bauxite','cov'),Ly('Desur, Panhala, Mahabaleshwar, Ambenali, Poladpur formations','Formations · Wai Subgroup','~66 Ma','tholeiitic basalt flows (compound and simple)','trap'),Ly('Bushe and Khandala formations','Formations · Lonavala Subgroup','~66 Ma','basalt flows','trap'),Ly('Bhimashankar, Thakurvadi, Neral, Igatpuri, Jawhar formations','Formations · Kalsubai Subgroup','~66 Ma','basalt flows, picrite','trap'),Ly('Intertrappean beds','Beds','Late Cretaceous–Paleocene','chert, limestone, clay with fossils','lst'),Ly('Lameta Formation (infratrappean)','Formation','Late Cretaceous','limestone, sandstone (dinosaur beds)','sed'),Un('Unconformity'),
+  Ly('Precambrian basement','Basement','Archean–Proterozoic','granite, gneiss, Proterozoic sediments','gr')],
+ struct:['Near-horizontal flows with gentle regional dips; West Coast flexure; Narmada–Son lineament to the north.','Dyke swarms (Narmada–Tapi, coastal) acted as feeders.'],
+ mins:['Bauxite (Kolhapur, Gujarat), zeolites, building stone, aggregate.'],
+ debate:['Timing of eruptive pulses relative to the K–Pg extinction.'],
+ refs:[['Beane, J.E. et al. (1986) Stratigraphy of the Deccan Traps, Western Ghats. Bull. Volcanol. 48',''],['Subbarao, K.V. & Hooper, P.R. (1988) Reconnaissance map of the Deccan Basalt Group. Mem. Geol. Soc. India 10','']],
+ kw:['Deccan Traps stratigraphy','Western Ghats basalt formations']},
+
+/* ===== Proterozoic mobile belts ===== */
+{id:'delhi',name:'Delhi Fold Belt — Delhi Supergroup',alias:'Aravalli–Delhi orogen',
+ poly:[[28.8,75.8],[28.4,77.6],[26.6,76.2],[24.8,73.8],[24.2,73.0],[24.4,72.4],[25.4,73.1],[26.6,74.4],[27.8,75.3]],
+ setting:'NE–SW fold belt forming the main Aravalli range. North Delhi basins (Khetri, Alwar, Bayana) and the South Delhi belt (Ajmer to Ambaji) over Aravalli and Banded Gneissic Complex basement.',
+ col:[Ly('Erinpura and Sendra–Ambaji granites','Intrusive','~0.9–0.8 Ga','granite, gneissic granite','gr'),Ly('Ajabgarh Group (= Kumbhalgarh Group in south)','Group','Meso–Neoproterozoic','carbonate, phyllite, mafic volcanics, calc-silicate','lst'),Ly('Alwar Group (= Gogunda Group in south)','Group','Mesoproterozoic','quartzite, arkose, mafic volcanics','qz'),Ly('Raialo Group','Group','Paleo–Mesoproterozoic','marble, mafic volcanics','lst'),Un('Unconformity'),
+  Ly('Aravalli Supergroup / Banded Gneissic Complex','Basement','Archean–Paleoproterozoic','schist, gneiss','gr')],
+ struct:['Tight, upright to overturned folds trending NE–SW; Phulad shear zone and ophiolitic slivers along the western margin.'],
+ mins:['Copper (Khetri), Pb–Zn–Cu (Ambaji), marble (Makrana), wollastonite.'],
+ debate:['North Delhi (~1.7 Ga) versus South Delhi (~1.0 Ga) ages; collisional versus rift origin.'],
+ refs:[['Gupta, S.N. et al. (1997) Lithostratigraphic map of Aravalli region. GSI',''],['Roy, A.B. & Jakhar, S.R. (2002) Geology of Rajasthan. Scientific Publishers','']],
+ kw:['Delhi Supergroup','Delhi Fold Belt','Khetri copper belt']},
+
+{id:'egmb',name:'Eastern Ghats Mobile Belt',alias:'Granulite belt · Odisha–Andhra Pradesh',
+ poly:[[20.7,83.4],[20.7,86.0],[19.6,85.6],[18.3,84.0],[17.0,82.4],[16.0,81.3],[15.6,80.2],[16.6,80.5],[17.8,81.4],[19.2,82.4],[20.0,82.9]],
+ setting:'Granulite-facies belt along the east coast, thrust westward over the Bastar and Dharwar cratons. Divided into domains and crustal provinces with Mesoproterozoic (~1.1–0.9 Ga, Grenvillian) and later Pan-African overprints.',
+ col:[Ly('Laterite and bauxite caps','Surficial cover','Cenozoic','bauxite (Panchpatmali), laterite','cov'),Ly('Alkaline complexes and anorthosites','Intrusive','Proterozoic','nepheline syenite, massif anorthosite (Chilka)','gr'),Ly('Charnockite Group','Lithodeme','Mesoproterozoic','charnockite, enderbite, mafic granulite','gr'),Ly('Khondalite Group','Lithodeme','Mesoproterozoic','garnet–sillimanite gneiss, quartzite, calc-silicate','sch'),Ly('Migmatitic gneisses','Lithodeme','Paleo–Mesoproterozoic','migmatite, granite gneiss','gr')],
+ struct:['Western boundary is a major thrust (Terrane Boundary Shear Zone, Sileru shear); Mahanadi rift crosses the belt.'],
+ mins:['Bauxite, manganese (Kodur), graphite, gem minerals, beach-placer heavy minerals.'],
+ debate:['Timing and polarity of accretion to the cratons; Rodinia/Gondwana links with East Antarctica.'],
+ refs:[['Dobmeier, C.J. & Raith, M.M. (2003) Crustal architecture of the Eastern Ghats Belt. Geol. Soc. London Spec. Publ. 206','']],
+ kw:['Eastern Ghats Mobile Belt','khondalite charnockite']},
+
+{id:'sgt',name:'Southern Granulite Terrain',alias:'Salem · Madurai · Trivandrum blocks',
+ poly:[[12.3,75.0],[12.0,78.5],[11.8,80.0],[10.0,79.9],[8.0,78.2],[8.0,77.0],[10.0,76.2],[11.5,75.6]],
+ setting:'High-grade terrain south of the Dharwar Craton, cut into blocks by crustal-scale shear zones: Moyar–Bhavani–Cauvery (Palghat–Cauvery) and Achankovil. Northern blocks are ~2.5 Ga; the Madurai and Trivandrum blocks record Pan-African (~550 Ma) metamorphism.',
+ col:[Ly('Pan-African granites and pegmatites','Intrusive','~550 Ma','granite, pegmatite','gr'),Ly('Khondalite Group (Trivandrum block)','Lithodeme','Neoproterozoic metamorphism','garnet–sillimanite–graphite gneiss','sch'),Ly('Madurai block charnockites and metasediments','Lithodeme','Paleoproterozoic–Neoproterozoic','charnockite, quartzite, calc-silicate','gr'),Ly('Nilgiri, Biligirirangan and Salem charnockites','Lithodeme','~2.5 Ga','charnockite, mafic granulite, BIF (Kanjamalai)','gr')],
+ struct:['Palghat–Cauvery shear zone is widely read as a Neoproterozoic suture; Achankovil shear separates the Madurai and Trivandrum blocks.'],
+ mins:['Magnesite (Salem), BIF (Kanjamalai, Godumalai), graphite (Kerala), gems, beach-placer ilmenite–monazite (Chavara, Manavalakurichi).'],
+ debate:['Location of the Gondwana suture (Palghat–Cauvery versus elsewhere).'],
+ refs:[['Santosh, M. et al. (2009) Neoproterozoic crustal evolution in southern India. Gondwana Res.','']],
+ kw:['Southern Granulite Terrain','Palghat Cauvery shear zone']},
+
+{id:'cggc',name:'Chotanagpur Granite Gneiss Complex',alias:'CGGC · Chotanagpur plateau',
+ poly:[[25.0,83.5],[25.0,88.0],[23.3,88.0],[23.2,86.9],[23.2,85.3],[23.6,83.5]],
+ setting:'Proterozoic high-grade gneissic terrain north of the Singhbhum Craton, with Gondwana basins in the Damodar valley and Rajmahal Traps in the north-east.',
+ col:[Ly('Rajmahal Traps','Formation','Early Cretaceous (~117 Ma)','basalt flows with intertrappean beds','trap'),Ly('Gondwana Supergroup','Supergroup','Permian–Triassic','sandstone, shale, coal','coal'),Un('Unconformity'),
+  Ly('Granites and mica pegmatites','Intrusive','~1.0–0.9 Ga','granite, pegmatite (Koderma mica belt)','gr'),Ly('CGGC granite gneiss and migmatite','Complex','~1.75–0.9 Ga','granite gneiss, migmatite, granulite enclaves (khondalite, charnockite)','gr'),Ly('Supracrustal belts (Munger–Rajgir, Koderma)','Group','Paleoproterozoic','quartzite, phyllite, schist','sch')],
+ struct:['Polyphase deformation; E–W Son–Narmada South Fault/North Singhbhum boundary to the south.'],
+ mins:['Mica (Koderma–Giridih), coal (Damodar basins), china clay, graphite.'],
+ debate:['Relationship with the Central Indian Tectonic Zone and the Shillong Plateau.'],
+ refs:[['Mahadevan, T.M. (2002) Geology of Bihar and Jharkhand. Geol. Soc. India','']],
+ kw:['Chotanagpur Granite Gneiss Complex']},
+
+/* ===== Archean cratons ===== */
+{id:'wdc',name:'Western Dharwar Craton — Dharwar Supergroup',alias:'Chitradurga · Bababudan · Shimoga belts',
+ poly:[[16.5,73.8],[16.5,76.3],[13.5,76.7],[12.2,77.0],[12.2,75.2],[13.5,74.6],[15.0,73.9]],
+ setting:'Archean craton with ~3.4–3.0 Ga Peninsular Gneiss and Sargur Group enclaves, overlain by the 2.9–2.6 Ga Dharwar Supergroup (lower Bababudan Group, upper Chitradurga Group) in the Bababudan–Western Ghats–Shimoga and Chitradurga–Gadag schist belts. Bounded to the east by the Chitradurga shear zone / Closepet Granite.',
+ col:[Ly('Proterozoic mafic dykes','Intrusive','Paleoproterozoic','dolerite','dyke'),Ly('Closepet Granite and younger granites','Intrusive','~2.6–2.5 Ga','granite, porphyritic granite','gr'),
+  Ly('Hiriyur Formation (Ranibennur Subgroup)','Formation · Chitradurga Group','Neoarchean (~2.6–2.55 Ga)','greywacke–argillite, BIF, polymict conglomerate','sh'),Ly('Ingaldhal Formation','Formation · Chitradurga Group','Neoarchean','mafic–felsic volcanics, BIF','vol'),Ly('Vanivilas Formation','Formation · Chitradurga Group','Neoarchean','stromatolitic carbonate, Mn and Fe formations, quartzite, Talya conglomerate at base','lst'),Un('Disconformity'),
+  Ly('Mulaingiri Formation','Formation · Bababudan Group','Meso–Neoarchean','banded iron formation (Bababudan, Kudremukh ores)','bif'),Ly('Santaveri Formation','Formation · Bababudan Group','Mesoarchean','metabasalt, phyllite','vol'),Ly('Allampura Formation','Formation · Bababudan Group','Mesoarchean','metabasalt, ultramafic schist','vol'),Ly('Kalasapura Formation','Formation · Bababudan Group','Mesoarchean','oligomict conglomerate, cross-bedded quartzite','qz'),Un('Unconformity'),
+  Ly('Peninsular Gneiss','Basement','~3.4–3.0 Ga','TTG gneiss','gr'),Ly('Sargur Group','Oldest supracrustals','~3.4–3.1 Ga','ultramafics, quartzite, pelite, BIF, calc-silicate','sch')],
+ struct:['Multiply deformed schist belts with dominant second-generation upright folds trending NNW–SSE.','Chitradurga shear zone marks the commonly used eastern boundary.'],
+ mins:['Magnetite–quartzite (Kudremukh), hematite (Bababudan), gold (Chitradurga), manganese (Shimoga, Chitradurga), chromite (Nuggihalli).'],
+ debate:['Whether Bababudan and Chitradurga are separate groups; a new Kantaramanahalli Formation is proposed between the Vanivilas–Ingaldhal and Hiriyur formations.'],
+ refs:[['Swami Nath, J. & Ramakrishnan, M. (1981) Early Precambrian supracrustals of southern Karnataka. Mem. GSI 112',''],['Interpretation of stratigraphy and structure of the Dharwar Supergroup, Chitradurga (2020). J. Earth Syst. Sci.','10.1007/s12040-020-1350-z']],
+ kw:['Dharwar Supergroup','Chitradurga schist belt','Bababudan Group']},
+
+{id:'edc',name:'Eastern Dharwar Craton — Dharwar Batholith and greenstone belts',alias:'Kolar · Hutti · Ramagiri · Sandur belts',
+ poly:[[18.6,76.5],[18.6,79.2],[16.3,79.9],[13.6,80.2],[12.3,79.0],[12.2,77.0],[13.5,76.7],[16.5,76.3]],
+ setting:'Dominated by Neoarchean granitoids (the Dharwar Batholith) with narrow volcanic-rich greenstone belts. Hosts the Cuddapah, Bhima and Pranhita–Godavari basins and is cut by several Paleoproterozoic mafic dyke swarms.',
+ col:[Ly('Kimberlites and lamproites','Intrusive','~1.1 Ga','kimberlite (Wajrakarur, Narayanpet)','um'),Ly('Mafic dyke swarms','Intrusive','~2.37–1.88 Ga','dolerite','dyke'),Ly('Dharwar Batholith and Closepet Granite','Batholith','~2.56–2.52 Ga','granite, granodiorite','gr'),
+  Ly('Greenstone belts (Kolar, Hutti–Maski, Ramagiri, Sandur, Gadwal)','Schist belts','~2.7–2.55 Ga','metabasalt, komatiite, felsic volcanics, BIF, greywacke','vol'),Ly('Peninsular Gneiss (eastern)','Basement','~3.0–2.7 Ga','TTG gneiss, migmatite','gr')],
+ struct:['N–S to NNW–SSE greenstone belts within granitoid; Kolar and Hutti belts are shear-zone-controlled gold hosts.','Sandur belt: Fe–Mn ores on synclinal ridges (Donimalai, Kumaraswamy) near the craton boundary.'],
+ mins:['Gold (Kolar, Hutti), iron and manganese ore (Sandur–Bellary–Hospet), diamonds (Wajrakarur), uranium in basin margins.'],
+ debate:['Placement of the WDC–EDC boundary (Chitradurga shear zone versus Closepet Granite).'],
+ refs:[['Jayananda, M. et al. (2018) Archean crustal evolution of the Dharwar Craton. Earth-Sci. Rev.','']],
+ kw:['Eastern Dharwar Craton','Sandur schist belt','Hutti gold']},
+
+{id:'bastar',name:'Bastar Craton',alias:'Bailadila · Dongargarh · Sukma · Bengpal belts',
+ poly:[[22.5,79.5],[22.5,81.3],[21.0,81.3],[21.6,83.4],[20.7,83.4],[19.0,82.6],[17.8,81.4],[18.4,80.4],[19.8,79.4],[21.3,79.2]],
+ setting:'Central Indian craton between the Godavari and Mahanadi rifts and the Central Indian Tectonic Zone. Archean gneisses with Sukma, Bengpal and Bailadila supracrustals; the N–S Kotri–Dongargarh belt holds Paleoproterozoic volcanic sequences.',
+ col:[Ly('Chilpi / Sakoli Group','Group','~2.0–1.8 Ga','phyllite, quartzite, mafic volcanics','sch'),Ly('Khairagarh Group','Group','Paleoproterozoic (~2.2 Ga)','Bortalao, Sitagota, Mangikhuta (basalt), Karutola formations','vol'),Ly('Dongargarh and Malanjkhand granites','Intrusive','~2.5–2.3 Ga','granite','gr'),Ly('Nandgaon Group','Group','Paleoproterozoic (~2.5–2.3 Ga)','Bijli rhyolite, Pitepani basalt, ignimbrite','vol'),Ly('Sonakhan Group','Group','Paleoproterozoic','Baghmara Formation basalt–andesite, BIF','vol'),Un('Unconformity'),
+  Ly('Bailadila Group','Group','~2.7–2.5 Ga','quartz arenite grading into ~200 m Bose iron formation; high-grade hematite ore','bif'),Ly('Bengpal Group','Group','~2.6–2.5 Ga','andalusite phyllite, schist, quartzite, BIF','sch'),Ly('Sukma Group','Group','~3.0 Ga','gneiss, amphibolite, iron formation','sch'),Ly('Bastar gneisses and TTG','Basement','Paleo–Mesoarchean','tonalite–trondhjemite gneiss','gr')],
+ struct:['Kotri–Dongargarh linear belt (N–S) separates western and eastern domains; Bailadila belt forms NNE-trending synclinal ridges.','Paleoproterozoic dyke swarms (~1.89 Ga) in the south.'],
+ mins:['Iron ore (Bailadila, Dalli–Rajhara, Rowghat), copper (Malanjkhand), tin (Bastar pegmatites), gold (Sonakhan), corundum.'],
+ debate:['Correlation of Bailadila with Dalli–Rajhara; ages of the Nandgaon and Khairagarh groups.'],
+ refs:[['Mukhopadhyay, J. et al. (2021) Stratigraphy and SHRIMP geochronology of the BIF-bearing Bailadila Group, Bastar Craton',''],['Ramakrishnan, M. & Vaidyanadhan, R. (2008) Geology of India. Geol. Soc. India','']],
+ kw:['Bastar craton','Bailadila Group iron','Dongargarh Supergroup']},
+
+{id:'bund',name:'Bundelkhand Craton',alias:'Bundelkhand massif',
+ poly:[[26.3,78.0],[26.3,80.4],[25.4,80.8],[25.05,80.0],[25.05,78.4],[25.6,77.7]],
+ setting:'Semicircular Archean massif of TTG gneiss and ~2.5 Ga granite with E–W greenstone remnants, wrapped by the Vindhyan basin; Bijawar and Gwalior basins on its margins.',
+ col:[Ly('Vindhyan Supergroup (margins)','Cover','Proterozoic','sandstone, shale, limestone','sed'),Ly('Gwalior Group (Par and Morar formations)','Group','~1.8 Ga','sandstone, shale, BIF, basalt','sed'),Ly('Bijawar Group','Group','Paleoproterozoic','quartzite, dolomite, BIF, mafic volcanics','qz'),Un('Unconformity'),
+  Ly('Mafic dykes and giant quartz reefs','Intrusive','Paleoproterozoic','dolerite (NW–SE), quartz reefs (NE–SW)','dyke'),Ly('Bundelkhand Granite','Batholith','~2.5 Ga','granite, granodiorite','gr'),Ly('Bundelkhand greenstone belts (Mauranipur, Babina)','Schist belts','Meso–Neoarchean','amphibolite, komatiite, BIF, quartzite','vol'),Ly('Bundelkhand Gneissic Complex','Basement','~3.5–3.2 Ga','TTG gneiss','gr')],
+ struct:['E–W Bundelkhand Tectonic Zone with greenstone slivers; prominent NE–SW quartz reefs and NW–SE dykes.'],
+ mins:['Pyrophyllite and diaspore, granite dimension stone, quartz; diamonds in the adjoining Vindhyans (Panna).'],
+ debate:['Archean tectonics of the greenstone belts.'],
+ refs:[['Mondal, M.E.A. et al. (2002) Archean crustal evolution of the Bundelkhand craton. Precambrian Res.','']],
+ kw:['Bundelkhand craton','Bundelkhand greenstone']},
+
+{id:'aravalli',name:'Aravalli Craton — Banded Gneissic Complex and Aravalli Supergroup',alias:'Mewar · Bhilwara · Udaipur',
+ poly:[[27.0,74.0],[26.5,75.6],[25.2,75.6],[24.0,75.0],[23.2,74.3],[23.2,73.4],[24.4,73.2],[25.4,73.6],[26.4,74.0]],
+ setting:'Archean Banded Gneissic Complex (Mewar Gneiss, Bhilwara Supergroup) overlain with angular unconformity by the Paleoproterozoic Aravalli Supergroup. The Great Boundary Fault separates it from the Vindhyan basin to the east.',
+ col:[Ly('Post-Aravalli granites (Darwal, Amet)','Intrusive','~1.9 Ga','granite','gr'),Ly('Jharol Group','Group · Aravalli Supergroup','Paleoproterozoic','deep-water turbidite and argillaceous rocks, ultramafics (Rakhabdev)','sh'),Ly('Debari Group','Group · Aravalli Supergroup','Paleoproterozoic','carbonate (stromatolitic phosphorite, Jhamarkotra), quartzite, pelite; Zawar dolomite','lst'),Ly('Delwara Group','Group · Aravalli Supergroup','Paleoproterozoic','basal quartzite, paleosol, mafic volcanics','vol'),Un('Angular unconformity'),
+  Ly('Berach and Untala granites','Intrusive','~2.5 Ga','granite','gr'),Ly('Bhilwara Supergroup (Hindoli, Mangalwar, Rajpura–Dariba, Pur–Banera)','Supergroup','Archean–Paleoproterozoic','schist, gneiss, carbonate, BIF','sch'),Ly('Banded Gneissic Complex / Mewar Gneiss','Basement','Archean','TTG gneiss, amphibolite, migmatite','gr')],
+ struct:['Great Boundary Fault (east), Banas lineament, Rakhabdev lineament with ultramafics; polyphase Aravalli orogeny (~1.8 Ga).'],
+ mins:['Zinc–lead (Zawar, Rampura–Agucha, Rajpura–Dariba), rock phosphate (Jhamarkotra), soapstone, marble.'],
+ debate:['Age of the BGC basement (~3.3 Ga versus ~2.5 Ga components); redefinition into East and South-Central Aravalli terranes.'],
+ refs:[['Roy, A.B. & Jakhar, S.R. (2002) Geology of Rajasthan. Scientific Publishers',''],['Gupta, S.N. et al. (1997) Lithostratigraphic map of Aravalli region. GSI','']],
+ kw:['Aravalli Supergroup','Banded Gneissic Complex','Zawar zinc']},
+
+{id:'shillong',name:'Shillong Plateau (Meghalaya)',alias:'Meghalaya–Mikir block',
+ poly:[[26.2,89.9],[26.2,92.8],[25.1,92.8],[25.1,89.9]],
+ setting:'Uplifted Precambrian block north of the Bengal basin with a gneissic basement, the Proterozoic Shillong Group and Pan-African granites; Cretaceous–Paleogene sediments on the southern slope.',
+ col:[Ly('Jaintia Group (Sylhet Limestone, Kopili)','Group','Paleogene','limestone, sandstone, coal','lst'),Ly('Khasi Group (Mahadek Formation)','Group','Late Cretaceous','sandstone','sed'),Ly('Sylhet Traps','Formation','Early Cretaceous','basalt','trap'),Un('Unconformity'),
+  Ly('Mylliem and Kyrdem granites','Intrusive','~500 Ma (Pan-African)','porphyritic granite','gr'),Ly('Shillong Group','Group','Meso–Neoproterozoic','quartzite, phyllite, conglomerate','qz'),Ly('Gneissic Complex','Basement','Paleo–Mesoproterozoic','granite gneiss, sillimanite schist, granulite','gr')],
+ struct:['Pop-up block bounded by the Dauki fault (south) and Oldham–Dapsi faults; highly seismic.'],
+ mins:['Coal, limestone (Sylhet), sillimanite (Sonapahar), uranium (Domiasiat, Mahadek sandstone).'],
+ debate:['Correlation with the Chotanagpur gneiss complex.'],
+ refs:[['Mazumder, S.K. (1986) Crystalline rocks of the Shillong Plateau. Mem. GSI','']],
+ kw:['Shillong Plateau geology','Shillong Group']}
 ];
 
 /* ---------- helpers ---------- */
@@ -407,7 +636,7 @@ async function search(q,box){q=q.trim();if(!q)return;
   box.hidden=false;box.innerHTML=ld('Searching places…');
   const kbHits=KB.filter(r=>(r.name+' '+r.alias).toLowerCase().includes(q.toLowerCase()));
   let res=[];try{res=await j(`https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&accept-language=en`)}catch(e){}
-  const items=[...kbHits.map(r=>{const c=cen(r.poly);return{name:r.name,sub:'Geological belt in GeoSite',lat:c[0],lon:c[1]}}),...res.map(r=>({name:r.name||r.display_name.split(',')[0],sub:r.display_name,lat:+r.lat,lon:+r.lon}))];
+  const items=[...kbHits.map(r=>{const c=r.pt||cen(r.poly);return{name:r.name,sub:'Geological belt in GeoSite',lat:c[0],lon:c[1]}}),...res.map(r=>({name:r.name||r.display_name.split(',')[0],sub:r.display_name,lat:+r.lat,lon:+r.lon}))];
   if(!items.length){box.innerHTML='<p class="empty" style="padding:12px">No place found. Try adding the district or state.</p>';return}
   box.innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}<small>${esc(x.sub)}</small></button>`).join('');
   box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const x=items[+b.dataset.i];box.hidden=true;follow=false;analyze(x.lat,x.lon,'Search: '+x.name);map.setView([x.lat,x.lon],13)}))}
@@ -438,15 +667,15 @@ async function nearby(lat,lng){const d=await j(`https://en.wikipedia.org/w/api.p
   return Object.values((d.query&&d.query.pages)||{}).map(p=>{const c=p.coordinates&&p.coordinates[0];return{t:p.title,desc:p.description||'',img:p.thumbnail&&p.thumbnail.source,la:c&&c.lat,lo:c&&c.lon,d:c?km(lat,lng,c.lat,c.lon):null}}).sort((a,b)=>(a.d??99)-(b.d??99))}
 async function wikiSearch(q,n){const d=await j(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=${n}&format=json&origin=*`);return(d.query&&d.query.search)||[]}
 function regionsAt(lat,lng){const inside=KB.filter(r=>pip(lat,lng,r.poly));if(inside.length)return{inside,near:null};
-  let best=null;KB.forEach(r=>{const c=cen(r.poly),d=km(lat,lng,c[0],c[1]);if(!best||d<best.d)best={r,d}});return{inside:[],near:best&&best.d<80?best:null}}
+  let best=null;KB.forEach(r=>{const c=cen(r.poly),d=km(lat,lng,c[0],c[1]);if(!best||d<best.d)best={r,d}});return{inside:[],near:best&&best.d<150?best:null}}
 
 /* ---------- Analyse a point ---------- */
-function analyze(lat,lng,how,quiet){
+function analyze(lat,lng,how,quiet,forceR){
   lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const id=++runId;cur={lat,lng,how,place:null,unit:'',regions:[]};
   if(!pin)pin=L.circleMarker([lat,lng],{radius:10,color:'#fff',weight:3,fillColor:'#b23a1e',fillOpacity:1}).addTo(map);else pin.setLatLng([lat,lng]);
   if(!quiet)map.setView([lat,lng],Math.max(map.getZoom(),12));
   try{history.replaceState(null,'','#'+lat+','+lng)}catch(e){}
-  const rg=regionsAt(lat,lng);cur.regions=rg.inside;
+  const rg=regionsAt(lat,lng);if(forceR){rg.inside=[forceR,...rg.inside.filter(r=>r!==forceR)];rg.near=null}cur.regions=rg.inside;
   over['Regional belt outlines'].clearLayers();(rg.inside.length?rg.inside:rg.near?[rg.near.r]:[]).forEach(r=>L.polygon(r.poly,{color:'#b23a1e',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(over['Regional belt outlines']));
   $('#here').innerHTML=`<h2>Locating place…</h2><div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span><span>${esc(how)}</span></div>`;
   $('#t-geo').innerHTML=regionHtml(rg)+`<div id="geo-live">${ld('Reading geological maps at this point…')}</div>`;
@@ -622,6 +851,9 @@ const csv=n=>'time,lat,lng,accuracy_m,place,belt,unit,note\n'+n.map(x=>[x.t,x.la
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 
 /* ---------- Start ---------- */
+const atlas=$('#atlas');
+if(atlas){atlas.innerHTML=KB.map((r,i)=>`<button type="button" data-k="${i}">${esc(r.name.split(' — ')[0])}</button>`).join('');
+  atlas.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const r=KB[+b.dataset.k],c=r.pt||cen(r.poly);follow=false;map.fitBounds(L.polygon(r.poly).getBounds(),{padding:[20,20]});analyze(c[0],c[1],'Atlas: '+r.name.split(' — ')[0],true,r)}))}
 const hm=location.hash.match(/^#(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
 if(hm)analyze(+hm[1],+hm[2],'From link');
 }
