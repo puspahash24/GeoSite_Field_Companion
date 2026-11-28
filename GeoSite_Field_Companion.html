@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoSite Field Companion</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a geologist's field companion — calm, exact, quick to read in sunlight.
+   IDEA: a field map sheet with its legend and notebook clipped beside it.
+   PICTURE: the live geological map at the point you stand on.
+   COLOUR and TYPE: slate ink, white sheet, haematite red accent; Archivo + Inter.
+   LAYOUT: map left / panel right on wide screens; map over tabbed panel on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10171c);--ink:light-dark(#17222b,#e7ecef);--mute:light-dark(#5b6873,#9aa7b1);
+--line:light-dark(#e2e6ea,#26323a);--soft:light-dark(#f2f4f6,#172129);--band:light-dark(#1f3442,#0b1115);
+--acc:light-dark(#b23a1e,#ff7d5c);--acc2:light-dark(#2f6f8f,#7cc3e3);--ok:light-dark(#2d7a4b,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--acc2)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.top{background:var(--band);color:#f3f6f8;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;margin-inline-end:auto}
+.brand h1{font-size:22px}.brand p{margin:0;font-size:13px;opacity:.75}
+.top form{display:flex;gap:6px;flex:1 1 260px;max-width:420px}
+.top input{flex:1;background:#ffffff14;border-color:#ffffff33;color:#fff}
+.top input::placeholder{color:#ffffff88}
+.top button:not(.primary){background:#ffffff14;border-color:#ffffff33;color:#fff}
+#track[aria-pressed=true]{background:#2f6f8f;border-color:#7cc3e3}
+#live{font-size:13px;opacity:.85;flex-basis:100%;display:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr)}
+#map{height:52vh;min-height:320px;background:var(--soft)}
+.mapbar{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);flex-wrap:wrap}
+.mapbar input[type=range]{min-height:auto;padding:0;flex:1;max-width:220px;accent-color:var(--acc)}
+.panel{padding:16px max(3vw,14px) 40px}
+.here{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.here h2{font-size:clamp(26px,4vw,36px)}
+.sub{color:var(--mute);font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.facts b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 200px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:14px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;color:var(--mute);border-bottom:3px solid transparent;flex:none;padding:0 12px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab[hidden]{display:none}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.card h3{font-size:18px;margin-bottom:4px}
+.lbl{font-size:13px;color:var(--mute)}
+.unit{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px}
+.sw{width:18px;height:18px;border-radius:4px;border:1px solid #0003;margin-top:3px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.acc{background:var(--acc);color:#fff}.tag.ok{background:var(--ok);color:#fff}
+dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+details summary{cursor:pointer;color:var(--acc2);font-size:14px;min-height:32px;display:flex;align-items:center}
+.rocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rock{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.rock .ph{height:140px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.rock .bd{padding:12px;display:grid;gap:6px;font-size:15px}
+.rock h3{font-size:18px;text-transform:capitalize}
+.list{display:grid;gap:10px}
+.near{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.near img,.near .ni{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.near .d{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.paper{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.paper a.t{font-weight:600;color:var(--ink);text-decoration:none;font-size:16px}
+.paper a.t:hover{text-decoration:underline}
+.meta{font-size:14px;color:var(--mute)}
+.abs{font-size:15px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;font-weight:500;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.ld{color:var(--mute);font-size:15px;padding:10px 0;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.ld{animation:none}}
+.empty{color:var(--mute);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-size:14px;font-weight:500}
+pre{overflow-x:auto;font-size:13px;background:var(--soft);padding:10px;border-radius:8px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,80px);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;transition:transform .25s;z-index:2000;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
+.leaflet-container{font:14px Inter,sans-serif}
+@media(min-width:960px){
+ .wrap{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);height:calc(100vh - 68px)}
+ .mapcol{display:flex;flex-direction:column;height:100%}
+ #map{flex:1;height:auto}
+ .panel{overflow-y:auto;height:100%;border-inline-start:1px solid var(--line)}
+}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}.brand p{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="4" width="30" height="7" rx="2" fill="#e0a458"/><rect x="2" y="13" width="30" height="7" rx="2" fill="#b23a1e"/><rect x="2" y="22" width="30" height="8" rx="2" fill="#7f8c96"/><path d="M17 1v32" stroke="#fff" stroke-width="2"/></svg>
+    <div><h1>GeoSite</h1><p>Geology, rocks and papers for where you stand</p></div>
+  </div>
+  <form id="cform" autocomplete="off">
+    <input id="coord" aria-label="Latitude, longitude" placeholder="Lat, Long — e.g. 22.1523, 85.4987" inputmode="text">
+    <button type="submit">Go</button>
+  </form>
+  <button id="gps" class="primary" type="button">Use my GPS</button>
+  <button id="track" type="button" aria-pressed="false" title="Follow my position and refresh every 500 m">Track</button>
+  <div id="live"></div>
+</header>
+
+<main class="wrap">
+  <section class="mapcol">
+    <div id="map" aria-label="Geological map"></div>
+    <div class="mapbar">
+      <label for="op">Geology overlay</label>
+      <input id="op" type="range" min="0" max="100" value="60">
+      <span id="opv">60%</span>
+      <span>· Tap anywhere on the map to query that point · Layers ⧉ top-right</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div id="here" class="here">
+      <h2>Where are you mapping today?</h2>
+      <p class="sub">Press <b>Use my GPS</b>, type coordinates (decimal or DMS), or tap the map. GeoSite then pulls the mapped geological unit, rocks exposed, nearby features and research papers for that spot.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-t="geo" aria-selected="true">Geology</button>
+      <button role="tab" data-t="rock" aria-selected="false">Rocks</button>
+      <button role="tab" data-t="near" aria-selected="false">Nearby</button>
+      <button role="tab" data-t="pap" aria-selected="false">Papers</button>
+      <button role="tab" data-t="note" aria-selected="false">Notebook</button>
+    </nav>
+    <div id="t-geo" class="tab"><p class="empty">No location yet.</p></div>
+    <div id="t-rock" class="tab" hidden><p class="empty">Rock types appear after a location is queried.</p></div>
+    <div id="t-near" class="tab" hidden><p class="empty">Nearby features appear after a location is queried.</p></div>
+    <div id="t-pap" class="tab" hidden><p class="empty">Research papers appear after a location is queried.</p></div>
+    <div id="t-note" class="tab" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3500)};
+const j=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ld=t=>`<p class="ld">${esc(t)}</p>`;
+
+/* ---------- Map ---------- */
+const map=L.map('map').setView([22.5,82.5],5);
+const base={
+  'Topographic':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap · © OpenStreetMap contributors'}),
+  'Satellite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'}),
+  'Streets':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})
+};
+base['Topographic'].addTo(map);
+const WMS='https://ogc.bgs.ac.uk/cgi-bin/BGS_GSI_Geology/wms?';
+const over={
+  'Global geology (Macrostrat)':L.tileLayer('https://tiles.macrostrat.org/carto/{z}/{x}/{y}.png',{maxZoom:19,opacity:.6,attribution:'Geology © Macrostrat'}),
+  'India geology 1:2M (GSI)':L.tileLayer.wms(WMS,{layers:'IND_GSI_2M_Geology',format:'image/png',transparent:true,version:'1.3.0',opacity:.6,attribution:'Geology © GSI via OneGeology/BGS'}),
+  'India thrusts 1:2M (GSI)':L.tileLayer.wms(WMS,{layers:'IND_GSI_2M_Thrusts',format:'image/png',transparent:true,version:'1.3.0',attribution:'© GSI'})
+};
+over['Global geology (Macrostrat)'].addTo(map);
+L.control.layers(base,over).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+$('#op').addEventListener('input',e=>{const v=e.target.value/100;over['Global geology (Macrostrat)'].setOpacity(v);over['India geology 1:2M (GSI)'].setOpacity(v);$('#opv').textContent=e.target.value+'%'});
+const nearLayer=L.layerGroup().addTo(map);
+let pin=null,me=null,acc=null,watchId=null,cur=null,runId=0,lastFix=null;
+map.on('click',e=>analyze(e.latlng.lat,e.latlng.lng,'Tapped on map'));
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.tab').forEach(d=>d.hidden=d.id!=='t-'+t);if(t==='note')renderNotes()}
+
+/* ---------- GPS ---------- */
+function showMe(p){const ll=[p.coords.latitude,p.coords.longitude];lastFix=p.coords;
+  if(!me){acc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.08,interactive:false}).addTo(map);me=L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map)}
+  else{me.setLatLng(ll);acc.setLatLng(ll).setRadius(p.coords.accuracy)}
+  const l=$('#live');l.style.display='block';l.textContent=`GPS ${ll[0].toFixed(5)}, ${ll[1].toFixed(5)} · ±${Math.round(p.coords.accuracy)} m`+(p.coords.altitude!=null?` · GPS alt ${Math.round(p.coords.altitude)} m`:'')}
+const gpsErr=err=>toast(err.code===1?'Location permission denied — allow location for this site, or tap the map / type coordinates.':'No GPS fix: '+err.message);
+$('#gps').addEventListener('click',()=>{
+  if(!navigator.geolocation){toast('This browser has no GPS access. Type coordinates or tap the map.');return}
+  const b=$('#gps');b.disabled=true;b.textContent='Locating…';
+  const done=()=>{b.disabled=false;b.textContent='Use my GPS'};
+  navigator.geolocation.getCurrentPosition(p=>{done();showMe(p);analyze(p.coords.latitude,p.coords.longitude,'GPS fix ±'+Math.round(p.coords.accuracy)+' m')},e=>{done();gpsErr(e)},{enableHighAccuracy:true,timeout:25000,maximumAge:5000});
+});
+$('#track').addEventListener('click',e=>{const b=e.currentTarget;
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;b.setAttribute('aria-pressed','false');toast('Tracking stopped');return}
+  if(!navigator.geolocation){toast('GPS not available');return}
+  b.setAttribute('aria-pressed','true');toast('Tracking — the panel refreshes when you move 500 m');
+  watchId=navigator.geolocation.watchPosition(p=>{showMe(p);const {latitude:la,longitude:lo}=p.coords;if(!cur||km(cur.lat,cur.lng,la,lo)>0.5)analyze(la,lo,'Tracking ±'+Math.round(p.coords.accuracy)+' m',true)},gpsErr,{enableHighAccuracy:true,maximumAge:5000});
+});
+
+/* ---------- Coordinate entry ---------- */
+function parseCoord(s){s=s.trim();
+  if(/[°'"’”NSEWnsew]/.test(s)&&/[NSEWnsew]/.test(s)){
+    const parts=[...s.matchAll(/(\d+(?:\.\d+)?)[^\d.NSEWnsew]+(?:(\d+(?:\.\d+)?)[^\d.NSEWnsew]+)?(?:(\d+(?:\.\d+)?)[^\d.NSEWnsew]*)?([NSEWnsew])/g)];
+    if(parts.length===2){let lat,lng;for(const m of parts){let v=+m[1]+(+m[2]||0)/60+(+m[3]||0)/3600;const h=m[4].toUpperCase();if(h==='S'||h==='W')v=-v;if(h==='N'||h==='S')lat=v;else lng=v}if(lat!=null&&lng!=null)return[lat,lng]}
+    return null}
+  const n=s.match(/-?\d+(?:\.\d+)?/g);return n&&n.length>=2?[+n[0],+n[1]]:null}
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const c=parseCoord($('#coord').value);
+  if(!c||Math.abs(c[0])>90||Math.abs(c[1])>180){toast('Could not read that. Try 22.1523, 85.4987 or 22°09\'08"N 85°29\'55"E');return}
+  analyze(c[0],c[1],'Entered coordinates')});
+
+/* ---------- Data sources ---------- */
+async function revGeo(lat,lng){const d=await j(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1&accept-language=en`);const a=d.address||{};
+  return{local:a.village||a.hamlet||a.town||a.city||a.suburb||a.municipality||'',district:(a.state_district||a.county||a.district||'').replace(/\s+(district|tahsil|subdivision)$/i,''),state:a.state||a.region||'',country:a.country||'',label:d.display_name||''}}
+async function elevation(lat,lng){const d=await j(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`);return d.elevation&&d.elevation[0]}
+const SC=['large','medium','small','tiny'];
+async function macro(lat,lng){
+  const res=await Promise.all(SC.map(s=>j(`https://macrostrat.org/api/v2/geologic_units/map?lat=${lat}&lng=${lng}&scale=${s}`).then(d=>((d.success&&d.success.data)||[]).map(u=>({...u,scale:s}))).catch(()=>[])));
+  const seen=new Set(),units=res.flat().filter(u=>{const k=(u.map_id||'')+'|'+u.name+'|'+u.scale;if(seen.has(k))return false;seen.add(k);return true});
+  const ids=[...new Set(units.map(u=>u.source_id).filter(Boolean))],src={};
+  if(ids.length){try{const d=await j(`https://macrostrat.org/api/v2/defs/sources?source_id=${ids.join(',')}`);((d.success&&d.success.data)||[]).forEach(s=>src[s.source_id]=s)}catch(e){}}
+  return{units,src}}
+const inIndia=(lat,lng)=>lat>6&&lat<37.5&&lng>68&&lng<97.5;
+const gsiUrl=(lat,lng,f)=>{const d=.01;return `${WMS}SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=IND_GSI_2M_Geology&QUERY_LAYERS=IND_GSI_2M_Geology&STYLES=&FORMAT=image/png&CRS=EPSG:4326&BBOX=${lat-d},${lng-d},${lat+d},${lng+d}&WIDTH=101&HEIGHT=101&I=50&J=50&FEATURE_COUNT=3&INFO_FORMAT=${encodeURIComponent(f)}`};
+async function gsiInfo(lat,lng){if(!inIndia(lat,lng))return null;const url=gsiUrl(lat,lng,'text/html');
+  try{const r=await fetch(gsiUrl(lat,lng,'text/plain'));if(!r.ok)throw 0;const t=await r.text();
+    const rows=[...t.matchAll(/^\s*([A-Za-z_][\w ]*?)\s*=\s*'?([^'\n]*)'?\s*$/gm)].map(m=>[m[1].trim(),m[2].trim()]).filter(r=>r[1]&&!/^(gid|objectid|shape|fid|ogc_fid|id)$/i.test(r[0]));
+    return{url,rows,text:t}}catch(e){return{url,rows:[],blocked:true}}}
+async function nearby(lat,lng){const d=await j(`https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${lat}%7C${lng}&ggsradius=10000&ggslimit=30&prop=coordinates%7Cpageimages%7Cdescription&pithumbsize=120&format=json&origin=*`);
+  return Object.values((d.query&&d.query.pages)||{}).map(p=>{const c=p.coordinates&&p.coordinates[0];return{t:p.title,desc:p.description||'',img:p.thumbnail&&p.thumbnail.source,la:c&&c.lat,lo:c&&c.lon,d:c?km(lat,lng,c.lat,c.lon):null}}).sort((a,b)=>(a.d??99)-(b.d??99))}
+async function wikiSearch(q,n){const d=await j(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=${n}&format=json&origin=*`);return(d.query&&d.query.search)||[]}
+
+/* ---------- Analyse a point ---------- */
+function analyze(lat,lng,how,quiet){
+  lat=+(+lat).toFixed(6);lng=+(+lng).toFixed(6);const id=++runId;cur={lat,lng,how,place:null,unit:''};
+  if(!pin)pin=L.circleMarker([lat,lng],{radius:10,color:'#fff',weight:3,fillColor:'#b23a1e',fillOpacity:1}).addTo(map);else pin.setLatLng([lat,lng]);
+  if(!quiet)map.setView([lat,lng],Math.max(map.getZoom(),12));
+  try{history.replaceState(null,'','#'+lat+','+lng)}catch(e){}
+  $('#coord').value=lat+', '+lng;
+  $('#here').innerHTML=`<h2>Locating place…</h2><div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span><span>${esc(how)}</span></div>`;
+  $('#t-geo').innerHTML=ld('Reading geological maps at this point…');$('#t-rock').innerHTML=ld('Identifying rock types…');
+  $('#t-near').innerHTML=ld('Looking for nearby features…');$('#t-pap').innerHTML=ld('Searching research literature…');nearLayer.clearLayers();
+  const pP=revGeo(lat,lng).catch(()=>null),pE=elevation(lat,lng).catch(()=>null),pU=macro(lat,lng).catch(()=>({units:[],src:{}})),pG=gsiInfo(lat,lng),pN=nearby(lat,lng).catch(()=>[]);
+  Promise.all([pP,pE]).then(([p,e])=>{if(id!==runId)return;cur.place=p;renderHere(p,e,how)});
+  Promise.all([pU,pG]).then(([u,g])=>{if(id!==runId)return;renderGeo(u,g);renderRocks(u,g,id)});
+  Promise.all([pP,pN]).then(([p,n])=>{if(id===runId)renderNear(p,n,id)});
+  Promise.all([pP,pU,pG]).then(([p,u,g])=>{if(id===runId)initPapers(p,u,g,id)});
+}
+
+function renderHere(p,e,how){const {lat,lng}=cur;
+  const title=p?(p.local||p.district||p.state||'Unnamed area'):'Location';
+  const sub=p?[p.local&&p.district?p.district+' district':p.district,p.state,p.country].filter(Boolean).join(', '):'Place name unavailable (offline or geocoder busy)';
+  $('#here').innerHTML=`<h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p>
+  <div class="facts"><span>Lat <b>${lat}</b></span><span>Long <b>${lng}</b></span>${e!=null?`<span>Elevation <b>${Math.round(e)} m</b> <span class="lbl">(DEM)</span></span>`:''}<span class="lbl">${esc(how)}</span></div>
+  <div class="row"><input id="fnote" placeholder="Field note — outcrop, attitude, sample no." aria-label="Field note"><button id="save" class="primary" type="button">Save stop</button><button id="copy" type="button">Copy</button></div>`;
+  $('#save').addEventListener('click',saveStop);
+  $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(`${lat}, ${lng} — ${title}${sub?', '+sub:''}\nhttps://maps.google.com/?q=${lat},${lng}`);toast('Location copied')}catch(e){toast('Copy blocked by the browser')}});
+}
+
+const ageTxt=u=>{const bi=u.b_int_name||u.b_interval||'',ti=u.t_int_name||u.t_interval||'',ba=u.b_int_age??u.b_age,ta=u.t_int_age??u.t_age;
+  const nm=bi&&ti&&bi!==ti?bi+' – '+ti:(bi||ti||u.best_int_name||u.age||'');return nm+(ba!=null&&ta!=null?` (${Math.round(+ba*10)/10}–${Math.round(+ta*10)/10} Ma)`:'')};
+function renderGeo(u,g){const {lat,lng}=cur,p=cur.place||{};let h='';
+  if(u.units.length){const top=u.units[0];cur.unit=top.strat_name||top.name||'';
+    h+=`<div class="card"><h3>Mapped units at this point</h3><p class="lbl">Macrostrat global geological map compilation — most detailed scale first</p>`+
+    u.units.map(x=>{const s=u.src[x.source_id];const ref=s?[s.authors,s.ref_year,s.ref_title||s.name].filter(Boolean).join(', '):'';
+      return `<div class="unit" style="margin-top:14px"><span class="sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(x.color||'')?x.color:'#ccc'}"></span><div>
+      <b>${esc(x.name||'Unnamed unit')}</b> <span class="tag">${esc(cap(x.scale))} scale</span>
+      <dl>${x.strat_name?`<dt>Stratigraphy</dt><dd>${esc(x.strat_name)}</dd>`:''}${ageTxt(x)?`<dt>Age</dt><dd>${esc(ageTxt(x))}</dd>`:''}${x.lith?`<dt>Lithology</dt><dd>${esc(x.lith)}</dd>`:''}</dl>
+      ${x.descrip||x.comments?`<details><summary>Description</summary><p class="abs">${esc(x.descrip||'')} ${esc(x.comments||'')}</p></details>`:''}
+      ${ref?`<p class="lbl">Source: ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(ref)}</a>`:esc(ref)}</p>`:''}</div></div>`}).join('')+`</div>`}
+  else h+=`<div class="card"><h3>Mapped units</h3><p class="empty">No unit returned by Macrostrat here (or the service is unreachable). Use the GSI layer and Bhukosh link below.</p></div>`;
+  if(g){h+=`<div class="card"><h3>GSI 1:2M geology (India)</h3>`;
+    if(g.rows.length)h+=`<dl>${g.rows.map(r=>`<dt>${esc(cap(r[0].toLowerCase().replace(/_/g,' ')))}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
+    else if(g.text&&strip(g.text))h+=`<pre>${esc(g.text.slice(0,1500))}</pre>`;
+    else h+=`<p class="empty">${g.blocked?'The GSI service did not allow an in-page read from this browser.':'No GSI unit returned at this exact point.'} Open the record directly:</p>`;
+    h+=`<div class="links" style="margin-top:8px"><a href="${esc(g.url)}" target="_blank" rel="noopener">GSI unit record</a><a href="${WMS}version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=IND_GSI_2M_Geology&format=image/png&STYLE=default" target="_blank" rel="noopener">GSI map legend</a></div></div>`}
+  const q=encodeURIComponent([p.district||p.local,p.state].filter(Boolean).join(' '));
+  h+=`<div class="card"><h3>Open this spot in</h3><div class="links">
+   ${inIndia(lat,lng)?'<a href="https://bhukosh.gsi.gov.in/Bhukosh/MapViewer.aspx" target="_blank" rel="noopener">GSI Bhukosh 1:50K maps</a>':''}
+   <a href="https://macrostrat.org/map/loc/${lng}/${lat}" target="_blank" rel="noopener">Macrostrat map</a>
+   <a href="https://portal.onegeology.org/OnegeologyGlobal/" target="_blank" rel="noopener">OneGeology portal</a>
+   <a href="https://earth.google.com/web/@${lat},${lng},600a,3000d,35y,0h,45t,0r" target="_blank" rel="noopener">Google Earth 3D</a>
+   <a href="https://www.mindat.org/search.php?search=${q}" target="_blank" rel="noopener">Mindat minerals</a>
+   <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" rel="noopener">Google Maps</a></div>
+   <p class="lbl" style="margin-top:8px">Macrostrat & GSI 1:2M are regional compilations — confirm contacts on the 1:50K Bhukosh sheet and in the field.</p></div>`;
+  $('#t-geo').innerHTML=h}
+
+/* ---------- Rocks ---------- */
+const ROCKS=['banded iron formation','banded hematite jasper','banded hematite quartzite','iron ore','manganese ore','granite','granodiorite','tonalite','trondhjemite','gneiss','migmatite','mica schist','schist','phyllite','slate','quartzite','marble','amphibolite','granulite','charnockite','khondalite','eclogite','greenstone','basalt','andesite','dacite','rhyolite','tuff','agglomerate','dolerite','gabbro','norite','anorthosite','diorite','syenite','pegmatite','peridotite','dunite','pyroxenite','serpentinite','komatiite','ultramafic','sandstone','siltstone','shale','mudstone','claystone','conglomerate','breccia','arkose','greywacke','limestone','dolomite','chert','jasper','laterite','bauxite','alluvium','tillite','coal','evaporite','carbonatite','kimberlite','lamprophyre','pillow lava','volcaniclastic','metasediment','metabasalt','metavolcanic','quartz vein','calc-silicate','lava','sand','gravel','clay','loess'];
+const WMAP={'bif':'Banded iron formation','banded iron formation':'Banded iron formation','banded hematite jasper':'Banded iron formation','banded hematite quartzite':'Banded iron formation','iron ore':'Iron ore','manganese ore':'Manganese','ultramafic':'Ultramafic rock','metasediment':'Metasedimentary rock','metasedimentary':'Metasedimentary rock','metavolcanic':'Metavolcanic rock','volcaniclastic':'Volcaniclastic rock','quartz vein':'Vein (geology)','calc-silicate':'Calc–silicate rock','greenstone':'Greenstone belt','sand':'Sand','clay':'Clay','lava':'Lava','mafic volcanic':'Mafic','felsic volcanic':'Felsic','metabasalt':'Metabasalt','mica schist':'Schist','sedimentary':'Sedimentary rock','volcanic':'Volcanic rock','plutonic':'Intrusive rock','metamorphic':'Metamorphic rock','unconsolidated':'Sediment','sediment':'Sediment'};
+function liths(s){if(!s)return[];const out=[],re=/(major|minor)\s*:\s*\{([^}]*)\}/gi;let m,hit=false;
+  while((m=re.exec(s))){hit=true;m[2].split(/[,;]/).forEach(x=>out.push({n:x,role:m[1].toLowerCase()}))}
+  if(!hit)s.split(/[,;\/]|\band\b|\bor\b/i).forEach(x=>out.push({n:x,role:'mapped'}));
+  return out.map(o=>({...o,n:o.n.replace(/\(.*?\)/g,'').replace(/[^a-z\- ]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase()})).filter(o=>o.n.length>2&&o.n.length<40)}
+async function wiki(n){const t=WMAP[n]||cap(n);
+  try{const d=await j('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));
+    if(d.type!=='disambiguation'&&d.extract)return{title:d.title,ext:d.extract,img:d.thumbnail&&d.thumbnail.source,url:d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page}}catch(e){}
+  try{const d=await j(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(n+' rock geology')}&gsrlimit=1&prop=extracts%7Cpageimages&exintro=1&explaintext=1&exsentences=3&pithumbsize=320&format=json&origin=*`);
+    const p=Object.values((d.query&&d.query.pages)||{})[0];if(p)return{title:p.title,ext:p.extract,img:p.thumbnail&&p.thumbnail.source,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))}}catch(e){}
+  return null}
+async function renderRocks(u,g,id){const found=new Map();
+  const add=(n,role,from)=>{if(!n)return;const k=n;const o=found.get(k)||{n,roles:new Set(),from:new Set()};o.roles.add(role);if(from)o.from.add(from);found.set(k,o)};
+  u.units.forEach(x=>liths(x.lith).forEach(l=>add(l.n,l.role,x.name)));
+  const text=(u.units.map(x=>[x.name,x.descrip,x.comments,x.strat_name].join(' ')).join(' ')+' '+(g?g.rows.map(r=>r[1]).join(' ')+' '+(g.text||''):'')).toLowerCase();
+  ROCKS.forEach(r=>{if(new RegExp('\\b'+r.replace(/-/g,'\\-')+'s?\\b').test(text)&&![...found.keys()].some(k=>k.includes(r)))add(r,'described','map description')});
+  if(/\bbif\b/.test(text))add('banded iron formation','described','map description');
+  const list=[...found.values()].sort((a,b)=>(b.roles.has('major')-a.roles.has('major'))||(b.roles.has('mapped')-a.roles.has('mapped'))).slice(0,12);
+  if(!list.length){$('#t-rock').innerHTML='<p class="empty">No rock types could be read from the map units here. Check the Geology tab for the unit description.</p>';return}
+  $('#t-rock').innerHTML=`<p class="lbl">Rock types recorded for the mapped units at this point. Expect these at outcrop; verify in the field.</p><div class="rocks" id="rk">${list.map((r,i)=>`<article class="rock" id="rk${i}"><div class="ph">Loading…</div><div class="bd"><h3>${esc(r.n)}</h3><div>${[...r.roles].map(x=>`<span class="tag ${x==='major'?'acc':''}">${esc(x)}</span>`).join('')}</div></div></article>`).join('')}</div>`;
+  const seenTitle=new Set();
+  await Promise.all(list.map(async(r,i)=>{const w=await wiki(r.n);if(id!==runId)return;const el=$('#rk'+i);if(!el)return;
+    const ph=el.querySelector('.ph'),bd=el.querySelector('.bd');
+    if(w&&w.img){ph.style.backgroundImage=`url("${w.img.replace(/"/g,'%22')}")`;ph.textContent=''}else ph.textContent='No photo';
+    if(w){const dup=seenTitle.has(w.title);seenTitle.add(w.title);bd.insertAdjacentHTML('beforeend',`<p style="margin:0">${esc(w.ext.length>300?w.ext.slice(0,300).replace(/\s\S*$/,'')+'…':w.ext)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">${dup?'Same article: ':''}${esc(w.title)} on Wikipedia</a>`:''}`)}
+    if(r.from.size)bd.insertAdjacentHTML('beforeend',`<p class="lbl" style="margin:0">In: ${esc([...r.from].slice(0,2).join('; '))}</p>`)}));
+}
+
+/* ---------- Nearby ---------- */
+const GEOKW=/\b(mine|mines|mining|hill|hills|range|river|dam|quarry|geolog|formation|falls|cave|valley|plateau|deposit|lake|ore|peak|gorge|fossil|volcan|spring|reserve|forest)\w*/i;
+async function renderNear(p,n,id){let h='';
+  if(n.length){h+=`<div class="card"><h3>Within 10 km</h3><p class="lbl">Wikipedia-mapped places; landforms, mines and rivers marked. Tap a row to see it on the map.</p><div>${n.map((x,i)=>`<div class="near" data-i="${i}" role="button" tabindex="0"><span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<span class="ni"></span>'}</span><div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.t.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(x.t)}</a>${GEOKW.test(x.t+' '+x.desc)?' <span class="tag ok">landform / mine</span>':''}<div class="lbl">${esc(x.desc)}</div></div><span class="d">${x.d!=null?x.d.toFixed(1)+' km':''}</span></div>`).join('')}</div></div>`;
+    n.forEach(x=>{if(x.la!=null)L.circleMarker([x.la,x.lo],{radius:5,color:'#2f6f8f',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(x.t).addTo(nearLayer)})}
+  else h+=`<div class="card"><h3>Within 10 km</h3><p class="empty">No mapped Wikipedia places nearby.</p></div>`;
+  h+=`<div class="card" id="regional"><h3>Regional reading</h3>${ld('Finding regional geology articles…')}</div>`;
+  $('#t-near').innerHTML=h;
+  document.querySelectorAll('#t-near .near').forEach(el=>{const go=()=>{const x=n[+el.dataset.i];if(x.la!=null)map.setView([x.la,x.lo],14)};el.addEventListener('click',e=>{if(e.target.tagName!=='A')go()});el.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+  const qs=[p&&p.district&&`geology ${p.district} ${p.state||''}`,p&&p.state&&`geology of ${p.state}`].filter(Boolean);
+  let res=[];try{res=(await Promise.all(qs.map(q=>wikiSearch(q,5).catch(()=>[])))).flat()}catch(e){}
+  if(id!==runId)return;const seen=new Set();res=res.filter(r=>!seen.has(r.title)&&seen.add(r.title));
+  const box=$('#regional');if(box)box.innerHTML=`<h3>Regional reading</h3>`+(res.length?`<div class="list">${res.map(r=>`<div><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="lbl">${esc(strip(r.snippet))}…</div></div>`).join('')}</div>`:'<p class="empty">No regional articles found.</p>');
+}
+
+/* ---------- Papers ---------- */
+let papers=[],pctx={terms:[]};
+const STOP=new Set(['geology','geological','district','state','india','the','and','of','in','group','formation','area','region','rock','rocks','east','west','north','south','with','unit']);
+const toks=s=>String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!STOP.has(w));
+function inv(ix){if(!ix)return'';const a=[];for(const[w,ps]of Object.entries(ix))for(const p of ps)a[p]=w;return a.filter(Boolean).join(' ')}
+async function oa(q){const d=await j(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per_page=25`);
+  return(d.results||[]).map(w=>({src:'OpenAlex',title:strip(w.display_name||w.title),year:w.publication_year,doi:(w.doi||'').replace(/^https?:\/\/doi\.org\//,''),authors:(w.authorships||[]).slice(0,4).map(a=>a.author&&a.author.display_name).filter(Boolean),more:(w.authorships||[]).length>4,venue:w.primary_location&&w.primary_location.source&&w.primary_location.source.display_name,cites:w.cited_by_count||0,oa:w.open_access&&w.open_access.oa_url,abs:inv(w.abstract_inverted_index),url:w.doi||w.id}))}
+async function cr(q){const d=await j(`https://api.crossref.org/works?query=${encodeURIComponent(q)}&rows=20&select=DOI,title,author,issued,container-title,is-referenced-by-count,abstract`);
+  return((d.message&&d.message.items)||[]).filter(it=>it.title&&it.title[0]).map(it=>({src:'Crossref',title:strip(it.title[0]),year:it.issued&&it.issued['date-parts']&&it.issued['date-parts'][0][0],doi:it.DOI,authors:(it.author||[]).slice(0,4).map(a=>[a.given,a.family].filter(Boolean).join(' ')),more:(it.author||[]).length>4,venue:(it['container-title']||[])[0],cites:it['is-referenced-by-count']||0,oa:null,abs:strip(it.abstract),url:'https://doi.org/'+it.DOI}))}
+function initPapers(p,u,g,id){p=p||{};
+  const units=[...new Set(u.units.map(x=>(x.strat_name||'').split(/[;,]/)[0].trim()).filter(s=>s&&s.length<60))].slice(0,2);
+  const gsiUnit=g&&g.rows.map(r=>r[1]).find(v=>/group|formation|supergroup|complex|belt/i.test(v));
+  const loc=[p.district||p.local,p.state].filter(Boolean).join(' ');
+  const qs=[loc&&loc+' geology',p.local&&p.local!==p.district&&p.local+' geology',units[0]&&units[0]+' '+(p.state||''),gsiUnit&&gsiUnit+' '+(p.state||'')].filter(Boolean);
+  if(!qs.length)qs.push(`${cur.lat.toFixed(1)} ${cur.lng.toFixed(1)} geology`);
+  const chips=[...new Set([p.local,p.district,p.state,...units,gsiUnit,'iron ore','structure','geochemistry','petrology','geochronology','mineralization','stratigraphy'].filter(Boolean))];
+  pctx={terms:[...new Set([p.local,p.district,p.state,...units,gsiUnit].flatMap(toks))],chips,q:qs[0]};
+  $('#t-pap').innerHTML=`<form id="pform" class="row"><input id="pq" value="${esc(qs[0])}" aria-label="Paper search"><button class="primary" type="submit">Search</button></form>
+  <div class="chips" id="pchips">${chips.map(c=>`<button type="button" aria-pressed="false">${esc(c)}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><span class="lbl" id="pcount"></span><label class="lbl">Sort <select id="psort"><option value="rel">Most relevant</option><option value="new">Newest</option><option value="cit">Most cited</option></select></label></div>
+  <div id="plist">${ld('Searching OpenAlex and Crossref…')}</div><div id="pmore"></div>`;
+  $('#pform').addEventListener('submit',e=>{e.preventDefault();const q=$('#pq').value.trim();if(q){pctx.terms=[...new Set([...pctx.terms,...toks(q)])];runPapers([q],runId)}});
+  document.querySelectorAll('#pchips button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const t=b.textContent;let q=$('#pq').value;q=on?(q+' '+t).trim():q.replace(t,'').replace(/\s+/g,' ').trim();$('#pq').value=q}));
+  $('#psort').addEventListener('change',renderPapers);
+  runPapers(qs,id)}
+async function runPapers(qs,id){$('#plist').innerHTML=ld('Searching OpenAlex and Crossref…');
+  const tasks=[...qs.map(q=>oa(q).catch(()=>[])),cr(qs[0]).catch(()=>[])];const all=(await Promise.all(tasks)).flat();if(id!==runId)return;
+  const seen=new Map();all.forEach(x=>{const k=(x.doi||x.title).toLowerCase();const o=seen.get(k);if(!o)seen.set(k,x);else{o.abs=o.abs||x.abs;o.oa=o.oa||x.oa;o.cites=Math.max(o.cites,x.cites);if(o.src!==x.src)o.src='OpenAlex + Crossref'}});
+  let list=[...seen.values()].filter(x=>x.title);const terms=pctx.terms;
+  list.forEach(x=>{const t=x.title.toLowerCase(),a=(x.abs||'').toLowerCase();x.score=terms.reduce((s,w)=>s+(t.includes(w)?3:0)+(a.includes(w)?1:0),0)+Math.log10(1+x.cites)*.3});
+  const rel=list.filter(x=>x.score>=1);papers=rel.length>=4?rel:list;renderPapers();
+  const q=encodeURIComponent(qs[0]);$('#pmore').innerHTML=`<div class="card" style="margin-top:12px"><h3>Search further</h3><div class="links"><a href="https://scholar.google.com/scholar?q=${q}" target="_blank" rel="noopener">Google Scholar</a><a href="https://www.semanticscholar.org/search?q=${q}" target="_blank" rel="noopener">Semantic Scholar</a><a href="https://www.researchgate.net/search/publication?q=${q}" target="_blank" rel="noopener">ResearchGate</a><a href="https://www.gsi.gov.in/webcenter/portal/OCBIS" target="_blank" rel="noopener">GSI reports portal</a></div></div>`}
+function renderPapers(){const s=$('#psort')?$('#psort').value:'rel';
+  const l=[...papers].sort(s==='new'?(a,b)=>(b.year||0)-(a.year||0):s==='cit'?(a,b)=>b.cites-a.cites:(a,b)=>b.score-a.score).slice(0,40);
+  $('#pcount').textContent=l.length?`${l.length} papers`:'';
+  $('#plist').innerHTML=l.length?l.map(x=>`<article class="paper"><a class="t" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
+   <div class="meta">${esc(x.authors.join(', '))}${x.more?' et al.':''}${x.year?' · '+x.year:''}${x.venue?' · <i>'+esc(x.venue)+'</i>':''}</div>
+   <div>${x.oa?`<a class="tag ok" href="${esc(x.oa)}" target="_blank" rel="noopener">Open access</a>`:''}<span class="tag">${x.cites} citations</span><span class="tag">${esc(x.src)}</span>${x.doi?`<span class="tag">DOI ${esc(x.doi)}</span>`:''}</div>
+   ${x.abs?`<details><summary>Abstract</summary><p class="abs">${esc(x.abs)}</p></details>`:''}</article>`).join(''):'<p class="empty">No papers found. Edit the search or add a keyword chip above.</p>'}
+
+/* ---------- Notebook ---------- */
+function saveStop(){if(!cur)return;const p=cur.place||{};const notes=store.get('geosite-notes',[]);
+  notes.unshift({id:Date.now(),t:new Date().toISOString(),lat:cur.lat,lng:cur.lng,place:[p.local,p.district,p.state].filter(Boolean).join(', '),unit:cur.unit,acc:lastFix?Math.round(lastFix.accuracy):null,note:($('#fnote')||{}).value||''});
+  store.set('geosite-notes',notes);if($('#fnote'))$('#fnote').value='';toast('Stop saved to Notebook ('+notes.length+')')}
+function renderNotes(){const n=store.get('geosite-notes',[]);
+  $('#t-note').innerHTML=`<div class="row" style="margin-bottom:12px"><button id="xk" type="button">Export KML</button><button id="xc" type="button">Export CSV</button><span class="lbl">${n.length} stops · stored in this browser only</span></div>`+
+  (n.length?n.map(x=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(x.place||'Stop')}</b><span class="lbl">${esc(new Date(x.t).toLocaleString())}</span></div>
+   <div class="facts"><span>Lat <b>${x.lat}</b></span><span>Long <b>${x.lng}</b></span>${x.acc!=null?`<span>±${x.acc} m</span>`:''}</div>${x.unit?`<div class="lbl">Unit: ${esc(x.unit)}</div>`:''}${x.note?`<p style="margin:6px 0">${esc(x.note)}</p>`:''}
+   <div class="row"><button type="button" data-go="${x.id}">Open</button><button type="button" data-del="${x.id}">Delete</button></div></div>`).join(''):'<p class="empty">No stops yet. Query a location and press Save stop.</p>');
+  $('#xk').addEventListener('click',()=>dl('GeoSite_stops.kml',kml(n),'application/vnd.google-earth.kml+xml'));
+  $('#xc').addEventListener('click',()=>dl('GeoSite_stops.csv',csv(n),'text/csv'));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const x=n.find(y=>y.id==b.dataset.go);if(x){analyze(x.lat,x.lng,'From notebook');showTab('geo')}}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{store.set('geosite-notes',n.filter(y=>y.id!=b.dataset.del));renderNotes()}))}
+const xml=s=>esc(s);
+const kml=n=>`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>GeoSite field stops</name>${n.map(x=>`<Placemark><name>${xml(x.place||'Stop')}</name><description>${xml([x.t,x.unit&&'Unit: '+x.unit,x.note].filter(Boolean).join('\n'))}</description><Point><coordinates>${x.lng},${x.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`;
+const csv=n=>'time,lat,lng,accuracy_m,place,unit,note\n'+n.map(x=>[x.t,x.lat,x.lng,x.acc??'',x.place,x.unit,x.note].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+
+/* ---------- Start ---------- */
+const hm=location.hash.match(/^#(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+if(hm)analyze(+hm[1],+hm[2],'From link');
+}
+</script>
+</body>
+</html>
